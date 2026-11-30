@@ -198,3 +198,10 @@ See [repository layout](docs/repository-layout.md) for source roles and
 All seven accounts use private local identity configuration. Source organization
 and privacy checks are available through `tools/audit_repository.py` and
 `python -m colab.privacy_check`.
+
+## Training Data & Historical Archive
+
+All Zquoridor training datasets, self-play/teaching corpora, Colab worker snapshots (Workers 2–5 and 7), checkpoints, experiments, and provenance catalogs are archived and SHA-256 verified in the `worker@example.invalid` Google Drive (configured in `~/.config/colab-cli/[private archive reference]`; no large datasets need to be kept locally on disk).
+
+- See [docs/datasets.md](docs/datasets.md) for the dataset inventory, recovery procedure, `training/prepare_replay.py` preparation contract, and 64-byte V3 format rules.
+- See [AGENTS.md](AGENTS.md) for quarantine, provenance, and frozen allowlist (`[private archive reference].json`) requirements.
