@@ -47,6 +47,30 @@ existing replay preparers before adding those inputs. All eligible canonical
 sources enter the mixture without a position cap. `--sources-file` can supply
 an explicit list of sources, provenance settings, and fractions.
 
+## Recovery from the network archive
+
+1. Read the Zquoridor entry in the private locator
+   `~/.config/colab-cli/archive.local.json`. Open the archive root for
+   preserved snapshots or the principal data root for worker 7 originals.
+2. Use the dataset catalog to resolve the source, relative paths, and
+   archive revision. Download the selected files or packages to a staging
+   directory outside the trainer's discovery paths.
+3. Compare SHA-256 and byte length against the inventory. For packages,
+   verify the package before extraction. Compare the relative paths, file
+   count, byte lengths, and member SHA-256 values against the inventory.
+4. Select only the files named in the frozen next-training input manifest.
+   If the manifest is absent, empty, or fails verification, stop the archive
+   restore for training. Use the manifest to supply the explicit source list.
+5. Preserve the producer manifests, logs, and sidecars beside the archived
+   data. Record the parent hashes and transformations for each prepared
+   dataset. Regenerate the tracked index with `python tools/dataset_inventory.py`.
+
+Keep historical corpora, sources pending audit, and quarantined sources
+outside the trainer's discovery paths. Record duplicate instances by hash
+and preserve every source reference. Review canonical state overlap and
+split lineage separately from file identity.
+
+
 ## Default source budgets
 
 These fractions control base gradient mass independently in each split.
