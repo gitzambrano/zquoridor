@@ -203,5 +203,5 @@ and privacy checks are available through `tools/audit_repository.py` and
 
 All Zquoridor training datasets, self-play/teaching corpora, Colab worker snapshots (Workers 2–5 and 7), checkpoints, experiments, and provenance catalogs are archived and SHA-256 verified in the `worker@example.invalid` Google Drive (configured in `~/.config/colab-cli/[private archive reference]`; no large datasets need to be kept locally on disk).
 
-- See [docs/datasets.md](docs/datasets.md) for the dataset inventory, recovery procedure, `training/prepare_replay.py` preparation contract, and 64-byte V3 format rules.
-- See [AGENTS.md](AGENTS.md) for quarantine, provenance, and frozen allowlist (`[private archive reference].json`) requirements.
+- See [docs/datasets.md](docs/datasets.md) and [docs/training-data.md](docs/training-data.md) for the dataset inventory, standardized Drive layout (`[private archive reference]/`, `[private archive reference]/`, `[private archive reference]/`, `[private archive reference]/`), recovery procedure, `training/prepare_replay.py` preparation contract, and 64-byte V3 format rules.
+- See [AGENTS.md](AGENTS.md) for quarantine, provenance, and frozen allowlist (`[private archive reference].json`) requirements; local SHA-256 audit logs and catalogs are mirrored in `docs/[private archive reference]/`.

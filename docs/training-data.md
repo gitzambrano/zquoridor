@@ -23,6 +23,19 @@ for that head. A normalized placeholder policy then contributes zero loss.
 
 ## Source names and provenance
 
+### Standardized Drive Archive Layout
+
+The network archive root (configured in `~/.config/colab-cli/[private archive reference]`) is organized into four standardized directories plus a root `README.md`:
+
+| Directory | Contents |
+|---|---|
+| `[private archive reference]/` | `DATASET_SUMMARY.md`, `[private archive reference].json`, `[private archive reference].zip`, `[private archive reference].json`, `[private archive reference].md`, `[private archive reference].md`, `Provenance-2026-11-30.*`, `[private archive reference].json`, `Worker-2-*`, `[private archive reference].json`, and historical docs. |
+| `[private archive reference]/` | `[private archive reference]/` (verified mirror of local `data/`, `results/`, `experimental/`, `artifacts/`) and `[private archive reference]/` (`zquoridor_data/`). |
+| `[private archive reference]/` | Historical Colab worker ZIPs (`worker-2`..`worker-5`) with `.provenance.json` sidecars. |
+| `[private archive reference]/` | `[private archive reference].zip`, `[private archive reference].zip`, `[private archive reference].json`, and `.provenance.json` sidecars. |
+
+Local SHA-256 verification logs and catalogs are mirrored in the ignored `docs/[private archive reference]/` directory.
+
 Use `family_version_worker_snapshot` for a new materialized source. Keep the
 worker number in its download ledger. Do not place account identities or Drive
 resource IDs in tracked files. Preparation adds a stable path digest when
