@@ -23,6 +23,19 @@ for that head. A normalized placeholder policy then contributes zero loss.
 
 ## Source names and provenance
 
+### Standardized Drive Archive Layout
+
+The network archive root (configured in `~/.config/colab-cli/archive.local.json`) is organized into four standardized directories plus a root `README.md`:
+
+| Directory | Contents |
+|---|---|
+| `01_Documentacao_e_Catalogos/` | `DATASET_SUMMARY.md`, `Dataset-Index-2026-11-30.json`, `Dataset-Catalog-2026-11-30.zip`, `NEXT_TRAINING.json`, `NEXT_TRAINING.md`, `NEXT_TRAINING_REVIEW.md`, `Provenance-2026-11-30.*`, `Zquoridor-provenance-coverage.json`, `Worker-2-*`, `Worker-7-Drive-Inventory-2026-11-30.json`, and historical docs. |
+| `02_Dados_Principais_Aurora_e_W7/` | `Aurora_Local/` (verified mirror of local `data/`, `results/`, `experimental/`, `artifacts/`) and `Colab_Worker7_Principal/` (`zquoridor_data/`). |
+| `03_Colab_Workers_Historico/` | Historical Colab worker ZIPs (`worker-2`..`worker-5`) with `.provenance.json` sidecars. |
+| `04_Complementos_e_Checkpoints/` | `additional-local-001-scientific-20261130.zip`, `additional-local-001.zip`, `additional-local-index.json`, and `.provenance.json` sidecars. |
+
+Local SHA-256 verification logs and catalogs are mirrored in the ignored `docs/archive_audit/` directory.
+
 Use `family_version_worker_snapshot` for a new materialized source. Keep the
 worker number in its download ledger. Do not place account identities or Drive
 resource IDs in tracked files. Preparation adds a stable path digest when
