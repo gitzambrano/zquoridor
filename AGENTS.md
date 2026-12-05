@@ -83,3 +83,7 @@ This document governs agent behavior, repository structure, and development safe
 - Keep generated manifests, raw data and private archive inventories outside Git except repository metadata already designated as tracked. Update the canonical project documentation and catalog when training eligibility, provenance or archive coverage changes.
 - Reject 27-byte legacy shards from modern training; the original mover cannot be reconstructed. A 32-byte V2 record is not a complete V3 policy target. Verify canonical mover-frame states, 209-action policies, aligned metadata, separate head evidence, temporal perspective transforms, group separation and cross-source state overlap. Do not promote raw Wall Drops, Gumbel or self-play archives to training inputs without the canonical preparation and audit required by docs/training-data.md.
 - Follow the archive recovery procedure in `docs/training-data.md`. Verify the ZIP and member inventory before placing any approved file in a training input directory.
+
+## Local environment
+
+Machine-specific paths, accounts and vaults live in `AGENTS.local.md`, which Git ignores. Read it when present. Never copy those details into tracked files.

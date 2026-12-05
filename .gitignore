@@ -212,3 +212,4 @@ colab/playwright/launch_colab_*.bat
 
 # Personal Colab launchers can contain notebook IDs and profile paths.
 colab/**/launch_colab_*.bat
+AGENTS.local.md
