@@ -450,9 +450,9 @@ difference above 0.002 stops the run with an assertion error.
 
 ### `tools/dataset_inventory.py`
 - **Purpose**: Builds the dataset inventory from the provenance records under `data/selfplay/` and `data/teaching/`.
-- **Inputs**: Each dataset directory with `provenance.json`, and each dataset file `<file>` with `<file>.provenance.json`. `data/selfplay/manifest.json` supplies the historical generations.
+- **Inputs**: Each dataset directory with `provenance.json`, and each dataset file `<file>` with `<file>.provenance.json`.
 - **Outputs**: An ignored Markdown report and JSON index under `artifacts/private/inventory/`.
-- **Checks**: The script reports a dataset without a valid record, a source that is absent from disk, and a historical generation that is absent from disk.
+- **Checks**: The script lists only datasets on disk and reports a dataset without a valid record and a metadata record left without its data file.
 - **Key CLI flags**: `--check` (exit status 1 if a dataset has no valid record), `--no-write`, `--roots`.
 
 ### `training/dataset_provenance.py`

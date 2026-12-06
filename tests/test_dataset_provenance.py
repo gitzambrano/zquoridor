@@ -44,26 +44,27 @@ def test_file_dataset_uses_sibling_record(tmp_path):
     assert dp.record_path(data_file).name == "positions.jsonl.provenance.json"
 
 
-def test_inventory_reports_missing_records_and_absent_sources(tmp_path, monkeypatch):
+def test_inventory_lists_present_datasets_and_flags_stray_records(tmp_path, monkeypatch):
     monkeypatch.setattr(inv, "ROOT", tmp_path)
     teaching = tmp_path / "data" / "teaching"
     _write(tmp_path, teaching / "with_record")
     (teaching / "without_record").mkdir()
     (teaching / "orphan.npz.manifest.json").write_text('{"samples": 3}', encoding="utf-8")
 
-    config = dict(inv.CONFIG, roots=["data/teaching"], markdown="datasets.md", index="index.json",
-                  historical_catalog="none.json", check=True)
+    config = dict(inv.CONFIG, roots=["data/teaching"], markdown="datasets.md", index="index.json", check=True)
     assert inv.run(config) == 1
 
     text = (tmp_path / "datasets.md").read_text(encoding="utf-8")
     assert inv.BEGIN in text and inv.END in text
-    assert "`src.npz` (absent)" in text
+    assert "`src.npz`" in text and "(absent)" not in text
     assert "without_record" in text and "no provenance record" in text
-    assert "data file is absent" in text
+    assert "| `orphan.npz` |" not in text
+    assert "orphan.npz.manifest.json`: record without data file" in text
 
     index = json.loads((tmp_path / "index.json").read_text(encoding="utf-8"))
     names = {d["name"] for d in index["datasets"]}
     assert names == {"with_record", "without_record"}
+    assert "absent_historical_generations" not in index
 
 
 def test_inventory_keeps_hand_written_text(tmp_path, monkeypatch):
@@ -71,8 +72,7 @@ def test_inventory_keeps_hand_written_text(tmp_path, monkeypatch):
     _write(tmp_path, tmp_path / "data" / "teaching" / "only")
     md = tmp_path / "datasets.md"
     md.write_text(f"# Title\n\nHand text.\n\n{inv.BEGIN}\nold\n{inv.END}\n\nTail text.\n", encoding="utf-8")
-    config = dict(inv.CONFIG, roots=["data/teaching"], markdown="datasets.md", index="index.json",
-                  historical_catalog="none.json")
+    config = dict(inv.CONFIG, roots=["data/teaching"], markdown="datasets.md", index="index.json")
     assert inv.run(config) == 0
     text = md.read_text(encoding="utf-8")
     assert text.startswith("# Title\n\nHand text.")
@@ -93,7 +93,7 @@ def test_inventory_defaults_create_ignored_outputs(tmp_path, monkeypatch):
                                       cwd=ROOT, text=True).splitlines()
     assert ignored == paths
 
-    config = dict(inv.CONFIG, roots=[], historical_catalog="missing.json")
+    config = dict(inv.CONFIG, roots=[])
     monkeypatch.setattr(inv, "ROOT", tmp_path)
     assert inv.run(config) == 0
     assert all((tmp_path / path).is_file() for path in paths)
