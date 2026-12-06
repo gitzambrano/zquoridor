@@ -1,26 +1,22 @@
-"""
-read_selfplay.py -- leitura do dataset binario de self-play gerado por
-`selfplay` (harness C++, ver selfplay.hpp).
+"""Read the binary self-play dataset written by the C++ selfplay harness (see selfplay.hpp).
 
-Formatos reconhecidos (deteccao automatica por `load_selfplay`):
-  - 64 bytes/posicao (SAMPLE_DTYPE, contrato V3 atual): inclui `mover`,
-    `own_cat_total`, `opp_cat_total` e own_pawn/opp_pawn/walls_*/policy_target
-    JA ESPELHADOS para a perspectiva canonica do mover.
-  - 32 bytes/posicao (SAMPLE_DTYPE_V2, contrato canônico anterior): sem a
-    política top-8 do V3.
-  - 27 bytes/posicao (SAMPLE_DTYPE_LEGACY, somente para migração): sem os 5 bytes
-    extras acima; os campos comuns tem os mesmos offsets. `load_selfplay`
-    detecta automaticamente e faz upcast para SAMPLE_DTYPE (os 3 campos novos
-    ficam com valor 0), permitindo que o resto do pipeline use sempre
-    SAMPLE_DTYPE independentemente do formato no disco. Treino e teaching
-    usam exclusivamente V3 em `data/selfplay`.
+Formats detected automatically by `load_selfplay`:
+  - 64 bytes per position (SAMPLE_DTYPE, current V3 contract): includes
+    `mover`, `own_cat_total`, `opp_cat_total`, and own_pawn/opp_pawn/walls_*/
+    policy_target already mirrored to the mover's canonical perspective.
+  - 32 bytes per position (SAMPLE_DTYPE_V2, previous canonical contract):
+    no V3 top-8 policy.
+  - 27 bytes per position (SAMPLE_DTYPE_LEGACY, migration only): lacks the
+    five extra bytes; shared fields keep the same offsets. `load_selfplay`
+    upcasts it to SAMPLE_DTYPE with the three new fields set to 0, so the
+    pipeline always sees SAMPLE_DTYPE. Training and teaching use only V3
+    data in `data/selfplay`.
 
-`load_multi_selfplay`/`MultiFileSelfPlay` fazem o mesmo para varios
-arquivos ao mesmo tempo SEM concatenar em RAM: cada shard continua
-carregado (ou upcast) uma unica vez e so e lido do disco quando um
-indice/slice especifico e efetivamente acessado.
+`load_multi_selfplay` and `MultiFileSelfPlay` do the same for several files
+without concatenating them in RAM: each shard loads (or upcasts) once and is
+read from disk only when an index or slice is accessed.
 
-Uso:
+Usage:
     python3 read_selfplay.py data/selfplay_001.bin [data/selfplay_002.bin ...]
 """
 import glob

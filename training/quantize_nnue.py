@@ -1,54 +1,41 @@
-"""
-quantize_nnue.py -- quantização int8/int16 (Seção 7.8 do plano),
-espelhando exatamente `NNUEWeightsQuant::loadFromFile` em nnue.hpp.
+"""Quantize NNUE weights to int8/int16, mirroring `NNUEWeightsQuant::loadFromFile` in nnue.hpp.
 
-Lê um arquivo de pesos float32 no layout de `NNUEWeights::loadFromFile`
-(o que `train_nnue.py`/`export_weights` grava: w1, b1, wv1_wl, bv1_wl,
-wv2_wl, bv2_wl, wp, bp -- UMA única cabeça de valor, ver nota "CABEÇA
-AUXILIAR REMOVIDA" abaixo) e escreve um segundo arquivo com:
+Input: a float32 weights file in the `NNUEWeights::loadFromFile` layout, as
+written by `train_nnue.py`/`export_weights` (w1, b1, wv1_wl, bv1_wl, wv2_wl,
+bv2_wl, wp, bp; one value head). Output: a second file with
 
-    cabeçalho: QA (int32), QB (int32)
-    w1      (354x256, int16, escala QA)
-    b1      (256,     int16, escala QA)
-    wv1_wl  (256x32,  int8,  escala QB)
-    bv1_wl  (32,      int32, escala QA*QB)
-    wv2_wl  (32,      int8,  escala QB)
-    bv2_wl  (1,       int32, escala QA*QB*QB)
-    wp      (209x256, int8,  escala QB)
-    bp      (209,     int32, escala QA*QB)
+    header: QA (int32), QB (int32)
+    w1      (354x256, int16, scale QA)
+    b1      (256,     int16, scale QA)
+    wv1_wl  (256x32,  int8,  scale QB)
+    bv1_wl  (32,      int32, scale QA*QB)
+    wv2_wl  (32,      int8,  scale QB)
+    bv2_wl  (1,       int32, scale QA*QB*QB)
+    wp      (209x256, int8,  scale QB)
+    bp      (209,     int32, scale QA*QB)
 
-CABEÇA AUXILIAR REMOVIDA (2026-08): existia uma segunda cabeça de valor
-(wv1_aux/bv1_aux/wv2_aux/bv2_aux), imitação MSE da heurística evalSimple,
-scaffolding pra treino enquanto o self-play não vinha da própria NNUE.
-Virou peso morto quando TrainingSample passou a gravar a avaliação da
-própria NNUE (evalNNUE) em vez do score heurístico -- ver a tabela em
-docs/plan.md/CLAUDE.md ("Evaluation: what each stage uses"). `load_float_
-weights` abaixo aceita os DOIS tamanhos de arquivo (com e sem o bloco da
-cabeça auxiliar), detectando por tamanho em bytes -- um .bin float32
-exportado antes desta mudança continua sendo quantizável aqui sem editar
-nada, o bloco aux é lido e descartado silenciosamente (com aviso).
+Auxiliary head removed (2026-08): a second value head (wv1_aux/bv1_aux/
+wv2_aux/bv2_aux) once imitated the evalSimple heuristic. It became dead
+weight when TrainingSample started storing the NNUE's own evaluation.
+`load_float_weights` accepts both file sizes, detected by byte length; the
+auxiliary block of an older file is read and dropped with a warning.
 
-QUANTIZATION-AWARE TRAINING (QAT): QA e QB são constantes FIXAS decididas
-antes do treino (`QA_DEFAULT`/`QB_DEFAULT` abaixo, as MESMAS usadas em
-`nnue.hpp` e em `train_nnue.py`), e o treino aplica um WeightClipper a
-cada passo do otimizador que trava os pesos dentro do range representável
-nessas escalas -- este script não "decide" a escala, só arredonda pesos
-que, por construção, já deveriam caber. `compute_qb_posthoc` (mantida só
-para depuração/pesos legados sem clipper) ainda existe caso se precise
-quantizar um arquivo antigo sem QAT; o caminho `quantize_file` default usa
-as constantes fixas.
+Quantization-aware training: QA and QB are fixed constants (`QA_DEFAULT`/
+`QB_DEFAULT`, the same values as `nnue.hpp` and `train_nnue.py`). Training
+clips weights into the representable range each optimizer step, so this
+script only rounds. `compute_qb_posthoc` remains for debugging legacy weights
+trained without the clipper; the default `quantize_file` path uses the fixed
+constants.
 
-O aviso de saturação abaixo (`quantize_int8_saturating`/
-`quantize_int16_saturating`) continua ativo como rede de segurança: com
-QAT funcionando, não deveria disparar nunca; se disparar, é sinal de que
-o arquivo de pesos não passou pelo clipper (ex. treino antigo, ou --qa/
---qb passados aqui divergentes dos usados no treino).
+The saturation warning (`quantize_int8_saturating`/`quantize_int16_saturating`)
+stays as a safety net. With QAT it never fires; if it does, the weights did
+not pass through the clipper or --qa/--qb differ from the training values.
 
-Uso normal (sem argumentos -- usa defaults data/nnue/nnue_weights.bin -> data/nnue/nnue_weights_int8.bin):
+Default (data/nnue/nnue_weights.bin -> data/nnue/nnue_weights_int8.bin):
     python3 quantize_nnue.py
 
-Uso com argumentos customizados (para quantizar qualquer checkpoint .bin especifico):
-    python3 quantize_nnue.py data/checkpoints/best_20260808_..._ep0010.bin data/nnue/nnue_weights_int8.bin
+Custom input and output:
+    python3 quantize_nnue.py <checkpoint.bin> data/nnue/nnue_weights_int8.bin
 """
 import os
 import sys

@@ -1,20 +1,18 @@
 #!/usr/bin/env python3
-"""
-plot_spsa.py -- plota a convergencia de uma (ou varias) rodada(s) de
-tools/spsa/tune_spsa.cpp a partir do CSV de historico que o proprio tune_spsa
-grava a cada iteracao (--history, default spsa_history.csv; modo hybrid
-grava um arquivo por candidato, com sufixo "_depth{D}").
+"""Plot the convergence of one or more tools/spsa/tune_spsa.cpp runs.
 
-Colunas esperadas no CSV do GA:
+Input: the history CSV that tune_spsa writes each iteration (--history,
+default spsa_history.csv; hybrid mode writes one file per candidate with the
+suffix "_depth{D}").
+
+Expected GA columns:
     generation,bestFitness,meanFitness,diversity,<param1>,<param2>,...
 
-O script aceita também o CSV antigo do SPSA, detectando automaticamente as
-colunas. Para o GA, o gráfico mostra a melhor fitness, média da população,
-diversidade e a evolução dos genes.
+The older SPSA CSV is also accepted; columns are detected automatically. For
+the GA the plot shows best fitness, population mean, diversity and the gene
+values.
 
-Requer matplotlib (e opcionalmente pandas, mas usa so csv+listas puras se
-pandas nao estiver instalado -- sem dependencia obrigatoria alem de
-matplotlib).
+Requires matplotlib. pandas is optional.
 """
 import argparse
 import csv

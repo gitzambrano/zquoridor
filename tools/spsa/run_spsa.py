@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
-"""
-run_spsa.py -- launcher do tuner evolutivo/genético.
+"""Launch the evolutionary (genetic) parameter tuner.
 
-O nome é mantido para compatibilidade com o projeto. O algoritmo implementado
-em tools/spsa/tune_spsa.cpp agora é um Genetic Algorithm robusto, adequado à função
-objetivo discreta/ruidosa das partidas de Quoridor.
+The name is kept for compatibility. tools/spsa/tune_spsa.cpp now implements a
+genetic algorithm, which suits the discrete and noisy objective of Quoridor
+games.
 
-Ajuste CONFIG e rode:
+Edit CONFIG and run:
     python tools/spsa/run_spsa.py
 """
 

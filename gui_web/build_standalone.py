@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
-"""build_standalone.py -- monta um único zquoridor.html autocontido, sem
-precisar de servidor HTTP: embute o WASM como base64 dentro do próprio
-arquivo (mesma técnica de sempre pra distribuir side-by-side). Também:
+"""Build one self-contained gui_web/zquoridor.html that needs no HTTP server.
 
-  - roda o contrast gate (tools/gui/contrast_check.py) antes de empacotar;
-  - embute as fontes Google (Cinzel / JetBrains Mono) como WOFF2 base64,
-    com cache em fonts_cache/ -- o bundle standalone nunca depende de rede.
+The script embeds the WASM module as base64 in the HTML file. It also:
 
-Uso (depois de rodar build_wasm.sh nesta pasta, o que gera zquoridor.js e
+  - runs the contrast gate (tools/gui/contrast_check.py) before packaging;
+  - embeds the Google fonts (Cinzel, JetBrains Mono) as base64 WOFF2, cached
+    in fonts_cache/, so the standalone bundle never needs the network.
+
+Usage (after build_wasm.sh in this directory has produced zquoridor.js and
 zquoridor.wasm):
 
     python3 build_standalone.py
 
-Gera gui_web/zquoridor.html.
+Output: gui_web/zquoridor.html.
 """
 import base64
 import hashlib

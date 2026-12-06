@@ -1,23 +1,18 @@
-"""
-run_selfplay.py -- Orquestrador Python para geração de dados de self-play.
+"""Generate self-play training data with the native selfplay executable.
 
-Edite as variáveis da seção CONFIG abaixo e execute:
+Edit CONFIG below and run:
     python3 run_selfplay.py
 
-O script localiza automaticamente selfplay.exe relativo a este arquivo,
-compila se não encontrar (requer g++ com MinGW-w64), e chama o executável
-com os parâmetros configurados.
+The script finds selfplay.exe next to this file, builds it when absent
+(requires g++ from MinGW-w64), and runs it with the configured parameters.
 
-Cada chunk vira um arquivo .bin independente em DATA_DIR, nomeado como
-selfplay_000.bin, selfplay_001.bin, etc. O train_nnue.py aceita passar
-vários arquivos de uma vez com --data.
+Each chunk becomes an independent .bin file in DATA_DIR: selfplay_000.bin,
+selfplay_001.bin, and so on. training/train_nnue.py accepts several files.
 
-SIZING GUIDE (hardware: 32 GB RAM, 6 GB VRAM):
-  - TrainingSample V3 = 64 bytes; partida media ~120 posicoes -> ~7.7 KB/partida
-  - CHUNK_GAMES = 2000 -> arquivo de ~7.7 MB (carrega inteiro em RAM sem stress)
-  - TOTAL_GAMES = 20000 -> 10 chunks, ~77 MB total -> dataset sólido p/ inicio
-  - Para treino com train_nnue.py: o default --ram-budget-gb 32 e
-    --vram-budget-gb 6 já usam os 200k-posições de chunk size automaticamente.
+Sizing guide (32 GB RAM, 6 GB VRAM):
+  - TrainingSample V3 = 64 bytes; an average game has ~120 positions (~7.7 KB).
+  - CHUNK_GAMES = 2000 gives a ~7.7 MB file that loads fully into RAM.
+  - TOTAL_GAMES = 20000 gives 10 chunks (~77 MB), a sound starting dataset.
 """
 
 import argparse

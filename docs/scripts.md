@@ -5,6 +5,34 @@ Run commands from the repository root. Paths in versioned experiment configurati
 
 Do not place roadmap targets or training plans in this document. Record roadmap targets and measurements in `docs/plan.md`.
 
+## Which script to run
+
+Use the canonical script for each task. Put a script for one dataset or one
+campaign in `tools/campaigns/`. Details for every script follow below.
+
+| Task | Script |
+| --- | --- |
+| Self-play data on this machine | `tools/selfplay/run_selfplay.py` |
+| Self-play data on Colab workers | `colab/launch.py`, then `colab/watchdog.py` |
+| Self-play from weakness positions | `tools/teacher/run_weakness_selfplay.py` |
+| Audit self-play shards | `training/audit_selfplay.py` |
+| External-teacher search targets | `tools/run_search_games.py`, then `tools/teacher/blend_search_pair.py` |
+| Multi-teacher teaching dataset | `training/run_teaching.py` |
+| Dense targets from random walls or Gumbel planning | `tools/generate_wall_drops.py`, `tools/generate_gumbel_sims.py` |
+| Replay dataset from self-play | `training/prepare_replay.py` |
+| Mix datasets (split-safe) | `training/mix_experimental_datasets.py` |
+| Record a new dataset's provenance | `training/dataset_provenance.py` (in the generator), then `tools/dataset_inventory.py` |
+| Train a network | `training/train_nnue.py` |
+| Start a new experiment | `training/new_experiment.py --name <name>` |
+| Quantize and check parity | `training/quantize_nnue.py`, `training/parity_check.py` |
+| Engine vs engine match | `tools/arena/run_arena.py` |
+| Head-to-head between two candidates | `tools/match_finalists.py` |
+| Strength benchmark | `tools/run_benchmark.py` |
+| Promotion decision | `tools/run_complete_promotion_battery.py` |
+
+Dataset names, provenance records, training inputs and the archive catalog are
+local (`artifacts/private/`, ignored by Git).
+
 ## Configuration convention
 
 Every public runner adheres to the following contract:
@@ -793,14 +821,14 @@ The index lists 184 scripts: 30 campaign, 19 diagnostic, 72 module, 63 runner.
 | Script | Role | Details | Summary |
 | :--- | :--- | :--- | :--- |
 | `run_colab_worker.py` | module |  | Compatibility entry point. |
-| `run_selfplay.py` | module | [section](#toolsselfplayrun_selfplaypy) | run_selfplay.py -- Orquestrador Python para geração de dados de self-play. |
+| `run_selfplay.py` | module | [section](#toolsselfplayrun_selfplaypy) | Generate self-play training data with the native selfplay executable. |
 
 ### `tools/spsa/`
 
 | Script | Role | Details | Summary |
 | :--- | :--- | :--- | :--- |
-| `plot_spsa.py` | module |  | plot_spsa.py -- plota a convergencia de uma (ou varias) rodada(s) de tools/spsa/tune_spsa.cpp a partir do CSV de historico que o proprio tune_spsa grava a cada iteracao (--history, default spsa_history.csv; modo hybrid grava um arquivo por candidato, com sufixo "_depth{D}"). |
-| `run_spsa.py` | module |  | run_spsa.py -- launcher do tuner evolutivo/genético. |
+| `plot_spsa.py` | module |  | Plot the convergence of one or more tools/spsa/tune_spsa.cpp runs. |
+| `run_spsa.py` | module |  | Launch the evolutionary (genetic) parameter tuner. |
 
 ### `tools/teacher/`
 
@@ -846,8 +874,8 @@ The index lists 184 scripts: 30 campaign, 19 diagnostic, 72 module, 63 runner.
 | `prepare_replay.py` | runner | [section](#trainingprepare_replaypy) | Build a replay dataset from existing canonical self-play shards. |
 | `prepare_stored_replay_all.py` | runner | [section](#trainingprepare_stored_replay_allpy) | Prepare all frozen accepted stored-search shards into a disk-backed replay. |
 | `prepare_temporal_search.py` | runner | [section](#trainingprepare_temporal_searchpy) | Prepare trajectory-aware search targets from downloaded Drive artifacts. |
-| `quantize_nnue.py` | module | [section](#trainingquantize_nnuepy) | quantize_nnue.py -- quantização int8/int16 (Seção 7.8 do plano), espelhando exatamente `NNUEWeightsQuant::loadFromFile` em nnue.hpp. |
-| `read_selfplay.py` | module |  | read_selfplay.py -- leitura do dataset binario de self-play gerado por `selfplay` (harness C++, ver selfplay.hpp). |
+| `quantize_nnue.py` | module | [section](#trainingquantize_nnuepy) | Quantize NNUE weights to int8/int16, mirroring `NNUEWeightsQuant::loadFromFile` in nnue.hpp. |
+| `read_selfplay.py` | module |  | Read the binary self-play dataset written by the C++ selfplay harness (see selfplay.hpp). |
 | `run_architecture_matrix.py` | runner |  | Train and benchmark an NNUE architecture matrix in one resumable run. |
 | `run_campaign.py` | runner |  | Train and compare several NNUE students on shared teaching data. |
 | `run_colab_anneal_and_arena.py` | module |  | Compatibility entry point. |

@@ -1,17 +1,13 @@
 #!/usr/bin/env python3
-"""gen_weights_header.py -- converte data/nnue/nnue_weights_int8.bin num
-array C++ estatico (nnue_weights_data.h), pra embutir os pesos DENTRO do
-binario WASM em tempo de compilacao.
+"""Convert data/nnue/nnue_weights_int8.bin into a static C++ array (nnue_weights_data.h).
 
-Por que: a Classe A do quoridor-arena exige um unico arquivo fonte (JS),
-rodando num container read-only sem rede -- nao da pra abrir o .bin do
-disco em runtime (nao ha filesystem real, so o MEMFS do Emscripten, que
-precisaria de --preload-file/fetch assincrono). Embutindo os bytes como
-array C++ em tempo de compilacao, o loadNnueFromMemory() em
-engine_bridge.cpp le direto da memoria, sem tocar em FS nenhum.
+The arena's Class A requires a single JavaScript source file that runs in a
+read-only container without network access, so the engine cannot open the
+weights file at runtime. Compiling the bytes into the WASM binary lets
+loadNnueFromMemory() in engine_bridge.cpp read them directly from memory.
 
-Uso:
-    python3 gen_weights_header.py <entrada.bin> <saida.h>
+Usage:
+    python3 gen_weights_header.py <input.bin> <output.h>
 """
 import sys
 

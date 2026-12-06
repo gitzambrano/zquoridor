@@ -73,15 +73,16 @@ This document governs agent behavior, repository structure, and development safe
 
 ## Network archive and training input control
 
-- Resolve the archive through private operator configuration. Keep its account identity, folder IDs, and paths in private operator configuration. Preserve immutable snapshots from local storage and all configured Colab workers, with a source-to-destination inventory. Never claim complete coverage without reconciling every configured source, including checkpoints, and recording destination SHA-256 verification. Do not delete a source merely because an upload was reported complete.
-- Maintain a separate archive catalog and a frozen, hash-pinned next-training input allowlist. Archive presence, a recent timestamp, or a matching filename never authorizes training. Keep historical, pending-audit, rejected/quarantined, and eligible inputs distinct. Record exact duplicates with their original lineage; never silently merge different targets or delete unique evidence.
-- Every dataset requires a producer-authored or evidence-backed metadata record: source and parent datasets, generation dates, worker/run identity, engine names and versions, code commits, weight/checkpoint hashes, generator and command/configuration, random seeds, opening policy, search algorithm and budget, evaluation and target semantics (including side-to-move convention), format/schema, filters and transforms, game/position counts, file hashes, split/group lineage, quality audit results, and known limitations. Explicitly mark missing fields unknown and distinguish recorded, measured, and inferred evidence. Do not fabricate historical parameters.
-- Preserve original producer metadata and correction history. Re-audit corrected data and identify derived targets/checkpoints invalidated by earlier errors. Never place known-bad or unaudited archived inputs in a training search path. A next-training recipe must specify exact dataset versions, hashes, target compatibility, inclusion/exclusion reasons, mixture weights and split rules. Verify the allowlist before each training run; fail closed if the required evidence is absent.
-- Keep dataset names, manifests, training input mappings, and archive details outside Git. Update the private catalog when training eligibility, provenance, or archive coverage changes.
-- Reject 27-byte legacy shards from modern training; the original mover cannot be reconstructed. A 32-byte V2 record is not a complete V3 policy target. Verify canonical mover-frame states, 209-action policies, aligned metadata, separate head evidence, temporal perspective transforms, group separation and cross-source state overlap. Do not promote raw Wall Drops, Gumbel or self-play archives to training inputs without the canonical preparation and audit required by docs/training-data.md.
-- Follow the archive recovery procedure in `docs/training-data.md`. Verify the ZIP and member inventory before placing any approved file in a training input directory.
-
-- Retain historical raw datasets and inactive checkpoints in the private archive. Keep only code, metadata, manifests, evidence and required active runtime dependencies locally. Verify current SHA-256 against destination evidence and review dependencies before deleting any source.
+- Keep archive account identities, folder IDs, paths, dataset names, manifests and training input mappings out of Git, in private operator configuration and `artifacts/private/`.
+- Give every dataset a provenance record: sources and parents, dates, worker and run, engine version and commit, weight hashes, generator command, seeds, opening policy, search budget, target semantics and perspective, schema, filters, counts, file hashes, split lineage, audit results and known limits. Mark a missing field `unknown`; label each value recorded, measured or inferred. Never invent historical parameters.
+- Train only from a frozen, hash-pinned allowlist. Archive presence, a recent timestamp or a matching file name never authorizes training. Fail closed when evidence is missing.
+- Keep historical, pending-audit, quarantined and eligible inputs apart. Never put known-bad or unaudited data in a training path.
+- Write each training recipe with exact dataset versions, hashes, target compatibility, inclusion reasons, mixture weights and split rules.
+- Preserve original producer metadata and correction history. After a correction, re-audit the data and list the derived targets and checkpoints it invalidates.
+- Reject 27-byte legacy shards. A 32-byte V2 record is not a V3 policy target. Prepare and audit raw Wall Drops, Gumbel and self-play archives as `docs/training-data.md` requires before training on them.
+- Restore archives with the procedure in `docs/training-data.md`: verify the ZIP and its member inventory first.
+- Back up every source and verify destination SHA-256 before deleting it. Never delete a source because an upload reported success.
+- Keep historical raw datasets and inactive checkpoints in the private archive; keep only code, metadata and active runtime files locally.
 
 ## Local environment
 
