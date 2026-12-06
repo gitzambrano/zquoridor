@@ -287,6 +287,8 @@ def sample_stored_states(config, blocked=()):
     source_root = Path(config["source"])
     campaign_path = source_root / "campaign_manifest.json"
     manifest_path = source_root / "manifest.json"
+    if not campaign_path.exists() and not manifest_path.exists() and (source_root / "manifest.remote.json").is_file():
+        raise FileNotFoundError("Archived replay manifest: restore and verify manifest.json using manifest.remote.json before preparing replay.")
     shard_details = {}
     bank_rows = []
     corpus_raw = {}

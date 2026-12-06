@@ -1,7 +1,7 @@
 # Script Catalog and Execution Contracts
 
 This document is the reference catalog for operational scripts in Zquoridor.
-Run all commands from the repository root. Datasets, checkpoints, logs, and benchmark results are local artifacts outside version control.
+Run commands from the repository root. Paths in versioned experiment configurations and manifests are relative to that root. Datasets, checkpoints, logs, and benchmark results are local artifacts outside version control.
 
 Do not place roadmap targets or training plans in this document. Record roadmap targets and measurements in `docs/plan.md`.
 
@@ -316,7 +316,7 @@ difference above 0.002 stops the run with an assertion error.
 
 ### `colab/playwright/launch_workers.py`
 - **Purpose**: Bootstraps Google Colab self-play workers headlessly via Playwright. Injects the resilient bootloader cell, connects runtimes, and triggers execution.
-- **Inputs**: Authenticated user profiles under `[local path]` with stored cookies.
+- **Inputs**: Authenticated browser profiles. Set each worker profile in the external file named by `COLAB_ACCOUNTS_FILE`.
 - **Outputs**: Active self-play sessions writing to Google Drive and confirmation screenshots in `artifacts/colab/`.
 - **Key CLI flags**: `--worker-ids` (e.g. `1 2 3 4 5`), `--headless`, `--force-restart`.
 

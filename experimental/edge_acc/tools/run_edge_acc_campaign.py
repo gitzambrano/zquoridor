@@ -15,7 +15,7 @@ import threading
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-MAIN = Path(r"[local path]")
+MAIN = ROOT.parents[1]
 OUT = ROOT / "results" / "benchmarks" / "edge_acc_campaign_clock_v2"
 CONFIG = {
     "main_root": str(MAIN),

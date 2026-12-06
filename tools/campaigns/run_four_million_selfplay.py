@@ -299,6 +299,8 @@ def _atomic_json(path: Path, value: object) -> None:
 def _read_manifest(out_dir: Path) -> dict:
     path = out_dir / "manifest.json"
     if not path.exists():
+        if (out_dir / "manifest.remote.json").is_file():
+            raise FileNotFoundError("Archived campaign manifest: restore and verify manifest.json using manifest.remote.json before resuming.")
         return {"schema": SCHEMA, "accepted_shards": []}
     value = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(value, dict) or value.get("schema") != SCHEMA:

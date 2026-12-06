@@ -103,68 +103,7 @@ The retained float32 file still has the previous policy, so do not re-quantize i
 
 On the earlier 4.02 search, 400 paired games scored 54.13% against the prior policy and 65.38% against Claustrophobia CPU, versus 61.13% for the prior policy. This does not prove superiority at 3+2 or 5+3.
 
-## Release 4.03 — Unified search and clock correctness
-
-**Production search:** Lazy Expansion + exact legal-action Sparse Policy at
-all time controls. The UCI front end supports both `go movetime 200` and
-`go wtime ... btime ... winc ... binc ...`; only the allocated time and
-Adaptive Time differ. Unlike 4.02, changing the protocol does **not**
-switch search algorithms or clear the existing MCGS tree.
-
-The native clock now starts *before* preparing, compacting or rerooting the
-graph, preventing reused-tree preprocessing from silently consuming time
-outside the move budget. This is independent of named time controls.
-`--eager-search` exists solely as a diagnostic comparison flag.
-
-**NNUE policy/value checkpoint:** unchanged from the 4.01 858-input,
-512-hidden temporal network. No Policy weights are promoted in 4.03.
-Browser/WASM must ship that identical original checkpoint. Exact long-clock
-performance and timing were checked locally, but **no competitive 3+2/5+3
-Elo improvement is claimed**.
-
-## Release 4.02 — Search (historical)
-
-- In version 4.02, `go movetime` enabled **Lazy Expansion + Sparse Policy**.
-- In version 4.02, native clocks used **Eager Expansion + Sparse Policy**. Both paths are superseded by unified Lazy in 4.03.
-- Sparse Policy computes the same quantized logits as dense policy for the **legal actions**, using the model's existing canonical 209-action map. It is **not tied to any particular set of policy-head weights**.
-- The release gate verified legal-policy logits/priors and the two time-control modes. Clock forfeits and invalid-game records were absent in the completed short external checks.
-- The shipped weight file is still the **4.01 temporal, 858-input / 512-hidden NNUE** until a new policy-head checkpoint is installed and all native and web assets are synchronized. The search release did **not** replace the value network.
-- Policy Policy25 is a separate **policy-only candidate**; promote it with the integrity-checked checkpoint and rebuild of the standalone bundle. The original float32 weights do **not** automatically represent its policy head.
-
-See [NNUE release notes](data/nnue/README.md) for weight identity and compatibility.
-
-## Release 4.01
-
-The release promotes the selected epoch-97 network from a 100-epoch campaign.
-Training uses 1,598,963 unique states, weighted averages for duplicate targets,
-temporal search values, surprise weights, and a training-only auxiliary policy.
-The architecture and search defaults remain compatible with version 4.0.
-
-The candidate scored 60.5% against version 4.0 across 200 paired games at
-200 ms per move. The estimated gain is +74 Elo, with a paired bootstrap
-95% interval of +30 to +119 Elo. The complete screen contains 600 games
-with no failures. External scores improved in both opening books against
-Claustrophobia CPU and Titanium, but the improvement intervals include zero.
-Claustrophobia used approximately 275 ms of actual search despite a 200 ms
-request. These results do not certify equal elapsed time against Claustrophobia
-or describe its GPU strength. See [the release evidence](data/nnue/release_evidence.json)
-and [the project measurements](docs/plan.md).
-
-## Release 3.0
-
-- Updates production weights to the central fine-tune model (`multipath_phase_bucketed:512`), trained on 21.1M stored-search and balanced canonical positions.
-- Resolves historical Center Rush and central opening weaknesses across all external benchmark suites.
-- Outperforms historical baselines with +64.1 Elo against Claustrophobia (59.13% overall, including 59.00% on Center Rush) and +141.2 Elo against Titanium (69.00% overall).
-- Demonstrates statistically verified superiority over the previous production baseline in head-to-head testing (55.50%, +38.4 Elo).
-- Updates the WebAssembly engine and standalone browser bundle with the new quantized int8 weights.
-
-## Release 2.10
-
-- Promotes the `multipath_phase_bucketed:512` unified champion architecture with 6 wall-count value heads and 2-layer MLPs.
-- The engine returns an immediate winning pawn move before any search work.
-- The exact no-wall pawn-race solver and the MCAB equivalence checks are
-  maintained.
-- WebAssembly engine and standalone browser bundle updated with production weights.
+[Earlier releases](docs/releases/history.md) cover versions 4.03, 4.02, 4.01, 3.0 and 2.10.
 
 ## Documentation
 
@@ -201,7 +140,16 @@ and privacy checks are available through `tools/audit_repository.py` and
 
 ## Training Data & Historical Archive
 
-All Zquoridor training datasets, self-play/teaching corpora, Colab worker snapshots (Workers 2–5 and 7), checkpoints, experiments, and provenance catalogs are archived and SHA-256 verified in the `worker@example.invalid` Google Drive (configured in `~/.config/colab-cli/[private archive reference]`; no large datasets need to be kept locally on disk).
+The secondary Drive holds archived datasets, worker snapshots, checkpoints and provenance. The local migration audit at `docs/[private archive reference]/[private archive reference].md` records which sources were inventoried, uploaded and verified by readback. Verify coverage and SHA-256 for the files you need before retiring a local source. Treat zero-byte shards as unusable until reconciled against the source inventory.
 
 - See [docs/datasets.md](docs/datasets.md) and [docs/training-data.md](docs/training-data.md) for the dataset inventory, standardized Drive layout (`[private archive reference]/`, `[private archive reference]/`, `[private archive reference]/`, `[private archive reference]/`), recovery procedure, `training/prepare_replay.py` preparation contract, and 64-byte V3 format rules.
 - See [AGENTS.md](AGENTS.md) for quarantine, provenance, and frozen allowlist (`[private archive reference].json`) requirements; local SHA-256 audit logs and catalogs are mirrored in `docs/[private archive reference]/`.
+
+<!-- drive-retention-policy -->
+## Drive organization and retention
+
+- Local: source, metadata, manifests, provenance, reproducible tools, and active runtime weights/dependencies only. Historical raw datasets, inactive checkpoints and worker snapshots belong in the secondary Drive.
+- Drive: `[private archive reference]/`, `[private archive reference]/`, `[private archive reference]/`, `[private archive reference]/`. Preserve source-relative paths and immutable snapshots; keep locator details private.
+- Retire a local historical file only after matching its current SHA-256 to verified destination evidence and checking dependencies. Archive presence does not imply training eligibility; use the frozen allowlist and semantic audit.
+- [Archive verification and migration history](docs/[private archive reference]/[private archive reference].md).
+<!-- /drive-retention-policy -->

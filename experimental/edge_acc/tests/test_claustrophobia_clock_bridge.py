@@ -16,7 +16,7 @@ from tools import build_claustrophobia_dynamic_bridge as bridge_builder  # noqa:
 from tools.external import bot_setup  # noqa: E402
 
 
-MAIN = Path(r"[local path]")
+MAIN = ROOT.parents[1]
 UPSTREAM = MAIN / "external_bots/claustrophobia/repo"
 
 

@@ -11,6 +11,7 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+REPO_ROOT = ROOT.parents[1]
 OUT = ROOT / "results" / "benchmarks" / "edge-parity-local"
 CONFIG = {
     "compiler": "g++",
@@ -23,8 +24,8 @@ CONFIG = {
     "node_budgets": [1000, 4000],
     "base_flags": ["-O3", "-DNDEBUG", "-std=c++17", "-pthread", "-Isrc"],
     "weights": {
-        "504": Path(r"[local path]"),
-        "858": Path(r"[local path]"),
+        "504": REPO_ROOT / "data/nnue/nnue_weights_int8.bin",
+        "858": REPO_ROOT / "results/experiments/contact_soup_tri_512/soup_tri_champion/student_int8.bin",
     },
     "variant_macros": {
         "off": {},

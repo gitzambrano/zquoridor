@@ -20,14 +20,12 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
+REPO_ROOT = ROOT.parents[1]
 CONFIG = {
     "compiler": "g++",
     "out_dir": ROOT / "results" / "benchmarks" / "edge-parity-local",
-    "main_worktree": Path(r"[local path]"),
-    "contact_source": Path(
-        r"[local path]"
-        r"\soup_tri_champion\student_int8.bin"
-    ),
+    "main_worktree": REPO_ROOT,
+    "contact_source": REPO_ROOT / "results/experiments/contact_soup_tri_512/soup_tri_champion/student_int8.bin",
     "contact_local": ROOT / "results" / "benchmarks" / "edge-parity-local"
     / "weights" / "contact858_student_int8.bin",
     "networks": {

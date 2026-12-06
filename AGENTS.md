@@ -84,6 +84,8 @@ This document governs agent behavior, repository structure, and development safe
 - Reject 27-byte legacy shards from modern training; the original mover cannot be reconstructed. A 32-byte V2 record is not a complete V3 policy target. Verify canonical mover-frame states, 209-action policies, aligned metadata, separate head evidence, temporal perspective transforms, group separation and cross-source state overlap. Do not promote raw Wall Drops, Gumbel or self-play archives to training inputs without the canonical preparation and audit required by docs/training-data.md.
 - Follow the archive recovery procedure in `docs/training-data.md`. Verify the ZIP and member inventory before placing any approved file in a training input directory.
 
+- Retain historical raw datasets and inactive checkpoints in the secondary Drive, not in the local project. Keep only code, metadata, manifests, evidence and required active runtime dependencies locally. Verify current SHA-256 against destination evidence and review dependencies before deleting any source. See the README for the archive layout.
+
 ## Local environment
 
 Machine-specific paths, accounts and vaults live in `AGENTS.local.md`, which Git ignores. Read it when present. Never copy those details into tracked files.

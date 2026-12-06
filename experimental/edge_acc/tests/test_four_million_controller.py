@@ -2,6 +2,7 @@ import json
 import os
 import subprocess
 import sys
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -490,8 +491,8 @@ def test_invalid_thread_reservation_is_rejected_before_file_checks(tmp_path):
 
 def test_direct_script_help_uses_the_repository_import_path():
     completed = subprocess.run(
-        [sys.executable, "tools/teacher/run_four_million_selfplay.py", "--help"],
-        cwd="[local path]",
+        [sys.executable, "tools/campaigns/run_four_million_selfplay.py", "--help"],
+        cwd=Path(__file__).resolve().parents[3],
         capture_output=True,
         text=True,
         check=False,
