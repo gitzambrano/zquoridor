@@ -3,7 +3,10 @@ import json
 import os
 from pathlib import Path
 
-CONFIG = {"path": Path.home() / ".config/colab-cli/accounts.local.json"}
+CONFIG = {
+    "path": Path.home() / ".config/colab-cli/accounts.local.json",
+    "workload_names": Path(__file__).resolve().parent / "private/workload_names.local.json",
+}
 ACCOUNT_FIELDS = {"account", "profile_dir", "notebook_url", "cdp_port"}
 
 
@@ -28,3 +31,10 @@ def resource(name):
     if not value:
         raise ValueError(f"Configure the private Drive resource {name} in COLAB_ACCOUNTS_FILE.")
     return value
+
+
+def workload_name(default):
+    """Read a private workload directory name or use the public default."""
+    path = CONFIG["workload_names"]
+    names = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+    return names.get(default, default)

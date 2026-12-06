@@ -7,10 +7,9 @@ Input:
     defines the record format.
 
 Output:
-    * ``docs/datasets.md``: the local inventory. The script replaces only the
-      text between the two inventory markers. Git ignores this file.
-    * ``data/dataset_index.json``: a compact index for Git. The index holds no
-      timestamps, so it changes only when a dataset changes.
+    * ``artifacts/private/inventory/datasets.md``: the private Markdown report.
+      The script replaces only the text between the inventory markers.
+    * ``artifacts/private/inventory/dataset_index.json``: the private JSON index.
 
 The script reports datasets without a valid record, sources that are absent
 from disk, and historical catalog entries that are absent from disk. With
@@ -33,8 +32,8 @@ import dataset_provenance as provenance  # noqa: E402
 
 CONFIG = {
     "roots": ["data/selfplay", "data/teaching"],
-    "markdown": "docs/datasets.md",
-    "index": "data/dataset_index.json",
+    "markdown": "artifacts/private/inventory/datasets.md",
+    "index": "artifacts/private/inventory/dataset_index.json",
     "historical_catalog": "data/selfplay/manifest.json",
     "check": False,
     "write": True,
@@ -203,7 +202,7 @@ def write_markdown(path: Path, region: str) -> None:
 
 
 def build_index(entries: list[dict], absent_history: list[dict]) -> dict:
-    """Return the compact index that Git tracks."""
+    """Return the private dataset index."""
     keep = ("root", "name", "status", "kind", "samples", "generator", "sources",
             "description", "provenance_sha256")
     return {
@@ -220,8 +219,11 @@ def run(config: dict) -> int:
     present = {e["name"] for e in entries if e["present"]}
     absent_history = historical_absent(ROOT / config["historical_catalog"], present)
     if config["write"]:
-        write_markdown(ROOT / config["markdown"], render(entries, absent_history, config["roots"]))
+        markdown = ROOT / config["markdown"]
         index = ROOT / config["index"]
+        markdown.parent.mkdir(parents=True, exist_ok=True)
+        index.parent.mkdir(parents=True, exist_ok=True)
+        write_markdown(markdown, render(entries, absent_history, config["roots"]))
         index.write_text(json.dumps(build_index(entries, absent_history), indent=2, ensure_ascii=False) + "\n",
                          encoding="utf-8", newline="\n")
     failing = [e for e in entries if e["problems"]]

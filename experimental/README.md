@@ -2,14 +2,14 @@
 
 This directory retains local network checkpoints, search profiles, and campaign
 records. Production uses the 858-input contact network and dense edge deltas.
-The release decision and complete evidence history are in `docs/plan.md`.
+See the [public roadmap](../docs/plan.md) for production decisions.
 
 | Directory | Contents |
 | --- | --- |
 | `releases/v3_01_504/` | Previous production headers, build scripts, adapter, and 504 weights |
-| `experiments/` | Existing training experiments, component networks, and model soups |
+| `experiments/` | Architecture definitions and local experiment workspaces |
 | `experiments/architecture-lab-v401/` | Eight new architectures, one control, seven recipe comparisons, and their shared training contract |
-| `training_runs/` | Export registry, evaluation reports, and retirement certificates |
+| `training_runs/` | Local training records |
 | `edge_acc/` | Archived Edge source, runners, and verification tools |
 | `benchmarks/` | Original Edge campaigns, frozen references, manifests, logs, and games |
 | `artifacts/` | New binaries from an explicit archived profile build |
@@ -24,7 +24,7 @@ py -3 experimental/build_profile.py --profile 858_v3_node_dense_bfs
 ```
 
 Generated datasets, weights, checkpoints, binaries, and campaign records remain
-outside Git. Source and selected provenance metadata remain in the repository.
+outside Git. The repository contains source and model information. Keep provenance private.
 Historical Windows paths use directory junctions to these artifact directories.
 These aliases preserve absolute paths in existing manifests and local scripts.
 New experiments use this directory directly. They do not require a branch or a

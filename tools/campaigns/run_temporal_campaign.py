@@ -14,6 +14,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from training import run_experiment as trainer
 from training.native_parity import parity
+from training.prepare_temporal_search import read_source_aliases
 
 CONFIG = {
     'inventory': str(ROOT/'data/teaching/temporal-preparation/inventory.json'),
@@ -24,9 +25,9 @@ CONFIG = {
 }
 
 
-def selected(file):
+def selected(file, aliases):
     return (file['title'].endswith(('.bin','.meta','games.jsonl.gz'))
-            or file['kind']=='wall_targets' and file['title'] in ('positions.jsonl','targets.npz','manifest.json'))
+            or aliases.get(file['kind'], file['kind']) == 'wall_targets' and file['title'] in ('positions.jsonl','targets.npz','manifest.json'))
 
 
 def main():
@@ -38,7 +39,9 @@ def main():
         temporary=out/'status.tmp';temporary.write_text(json.dumps(record,indent=2)+'\n');temporary.replace(out/'status.json')
         print(json.dumps(record),flush=True)
     try:
-        inventory=json.loads(Path(cfg['inventory']).read_text());expected={file['id'] for file in inventory['files'] if selected(file)}
+        aliases = read_source_aliases()
+        inventory = json.loads(Path(cfg['inventory']).read_text())
+        expected = {file['id'] for file in inventory['files'] if selected(file, aliases)}
         while True:
             rows=[json.loads(line) for line in Path(cfg['downloads']).read_text().splitlines() if line.strip()]
             downloaded={file['id'] for file in rows}

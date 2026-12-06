@@ -7,7 +7,7 @@ Use these references:
 - `README.md` for the stable external overview.
 - `docs/plan.md` for production state, measurements, and roadmap.
 - `docs/scripts.md` for generic runners and pipeline contracts.
-- `docs/datasets.md` for the local ignored dataset inventory.
+- `artifacts/private/` for ignored operator records.
 - `docs/training-data.md` for target semantics and mixture contracts.
 - `skills/writing-rules/SKILL.md` for project prose.
 

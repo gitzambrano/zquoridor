@@ -14,6 +14,11 @@ ga*.csv
 gui_web/zquoridor.js
 gui_web/zquoridor.wasm
 
+# Keep local data outside Git.
+/data/*
+!/data/README.md
+!/data/nnue/
+
 # Dados de Selfplay (Fase 4)
 data/selfplay/
 data/selfplay_canonical_v3/
@@ -74,64 +79,17 @@ data/camping_survey.csv
 results/benchmarks/
 data/teaching/
 
-# Retained experimental checkpoints and documentation.
-results/**
-!results/
-!results/experiments/
-
-!results/experiments/multipath-phase512-searchboost-100ep/
-!results/experiments/multipath-phase512-searchboost-100ep/*.json
-!results/experiments/multipath-phase512-searchboost-100ep/*.md
-
-!results/experiments/margin_regime512-weakness-cr60ep/
-!results/experiments/margin_regime512-weakness-cr60ep/*.json
-!results/experiments/margin_regime512-weakness-cr60ep/*.md
-
-!results/experiments/multipath_contact_bucketed_unified/
-!results/experiments/multipath_contact_bucketed_unified/*.json
-!results/experiments/multipath_contact_bucketed_unified/*.md
-
-!results/experiments/contact-bucketed512-central-20261003/
-!results/experiments/contact-bucketed512-central-20261003/*.json
-!results/experiments/contact-bucketed512-central-20261003/*.md
-
-# Contact 858 feature model soup and component arms
-!results/experiments/contact_soup_tri_512/
-!results/experiments/contact_soup_tri_512/**
-
-# Stage A auxiliary policy model soup and component arms
-!results/experiments/aux_policy_stage_a/
-!results/experiments/aux_policy_stage_a/*.json
-!results/experiments/aux_policy_stage_a/*.md
-!results/experiments/aux_policy_stage_a/*/
-!results/experiments/aux_policy_stage_a/*/*.json
-!results/experiments/aux_policy_stage_a/*/*.md
-!results/experiments/aux_policy_stage_a/*/*/*.json
-!results/experiments/aux_policy_stage_a/A1_aux_t20_b15/**
-!results/experiments/aux_policy_stage_a/AS1_surprise_aux_t20_b15/**
-!results/experiments/aux_policy_stage_a/AS2_surprise_v2_t20_b25/**
-!results/experiments/aux_policy_stage_a/Soup_Tri_Equal/**
-
-# Production central fine-tune documentation and manifests
-!results/experiments/production-central-finetune-20261002/
-!results/experiments/production-central-finetune-20261002/*.json
-!results/experiments/production-central-finetune-20261002/*.md
-!results/experiments/production-central-finetune-20261002/production_bucketed512/
-!results/experiments/production-central-finetune-20261002/production_bucketed512/*/*.json
-
-
-# Always ignore executables, PyTorch checkpoints, and logs in results
-results/**/*.exe
-results/**/*.pt
-results/**/*.log
-results/**/*.jsonl
+# Generated experiment outputs.
+/results/
 
 .pytest_cache/
 scratch/
 # Internal agent workflow state; never version project documentation here.
 .superpowers/
 docs/superpowers/
-docs/datasets.md
+/docs/datasets.md
+/docs/archive_audit/
+/data/dataset_index.json
 # One-off local launchers are not project runners.
 tools/teacher/launch_synced_contact_after_phase.ps1
 artifacts/
@@ -147,18 +105,20 @@ colab/launch_colab_*.bat
 experimental/**/weights/
 experimental/**/artifacts/
 experimental/benchmarks/
-experimental/experiments/**
-!experimental/experiments/**/
-!experimental/experiments/**/*.architecture.json
-!experimental/experiments/architecture-lab-v401/**/experiment.json
-!experimental/experiments/architecture-lab-v401/suite.json
-!experimental/experiments/**/*.md
-experimental/experiments/**/mixed_dataset*/
-experimental/experiments/**/*.bin
-experimental/experiments/**/*.npz
-experimental/experiments/**/*.npy
-experimental/experiments/**/*.csv
-experimental/experiments/**/*.jsonl
+/experimental/experiments/*
+!/experimental/experiments/README.md
+!/experimental/experiments/architecture-lab-v401/
+/experimental/experiments/architecture-lab-v401/**
+!/experimental/experiments/architecture-lab-v401/**/
+!/experimental/experiments/architecture-lab-v401/README.md
+!/experimental/experiments/architecture-lab-v401/suite.json
+!/experimental/experiments/architecture-lab-v401/**/experiment.json
+/experimental/training_runs/*
+!/experimental/training_runs/README.md
+**/provenance.json
+**/*.provenance.json
+**/*.npz
+**/*.parquet
 experimental/edge_acc/**/__pycache__/
 experimental/edge_acc/**/*.jsonl
 experimental/edge_acc/tools/path_clash_bot_arena/

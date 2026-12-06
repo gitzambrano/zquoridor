@@ -16,6 +16,10 @@ its entry point. Credentials stay outside Git. Reports stay under `artifacts/col
 | `launch.py` | Unified worker launcher supporting CLI (default) and Playwright transports. |
 | `watchdog.py` | Unified multi-account watchdog (single process, CLI default, auto-recovery). |
 
+Use the ignored `colab/private/workload_names.local.json` to resume existing
+output paths. The JSON object maps default directory names to operator directory names.
+The public worker registry supplies default names for new runs.
+
 ## Canonical launch and watchdog
 
 Both projects provide standardized operational entry points:

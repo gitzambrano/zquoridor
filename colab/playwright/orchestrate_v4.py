@@ -280,7 +280,7 @@ def generate_code_for_worker(wid: int, mode: str) -> str:
     rt_dir = profile['runtime_dir_literal'].strip("'")
 
     if mode == "cpu":
-        drive_root = PROFILE_CONFIG.get("cpu_selfplay_drive_root", "/content/drive/MyDrive/zquoridor_data/engine_selfplay")
+        drive_root = PROFILE_CONFIG["cpu_selfplay_drive_root"]
         drive_dir = f"{str(drive_root).rstrip('/')}/worker_{wid}"
         args = [
             "--mode", "zquoridor-selfplay",
@@ -353,7 +353,7 @@ def setup_worker(p: Any, wid: int) -> Dict[str, Any]:
     if initial_st["running"]:
         print(f"  Worker {wid} is ALREADY actively running! Preserving active run...", flush=True)
         # Determine mode from keywords in profile or output
-        is_cpu = ("engine_selfplay" in initial_st["out"]) or (wid in [2, 4, 5])
+        is_cpu = (PROFILE_CONFIG["cpu_selfplay_drive_root"].rsplit("/", 1)[-1] in initial_st["out"]) or (wid in [2, 4, 5])
         mode = "cpu" if is_cpu else "gpu"
         mode_label = "CPU-Selfplay (858)" if is_cpu else "GPU-Claustro (858 vs Claustro)"
         return {

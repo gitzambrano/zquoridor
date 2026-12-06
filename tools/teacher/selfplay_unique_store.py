@@ -237,7 +237,7 @@ class UniqueStateStore:
             keys = [self.canonical_key(row) for row in arr]
             before = self.unique_count
             self.admit_shard(path, keys=keys, reliability=reliability,
-                             source="loss-replay", family=None,
+                             source="weakness-replay", family=None,
                              missing_metadata=True)
             total += len(keys)
         return total

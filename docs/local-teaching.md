@@ -47,6 +47,5 @@ side-to-move perspective and target provenance.
 
 ## Local storage
 
-External bots, datasets, checkpoints, logs, self-play shards, and raw arena
-results are local and ignored by Git. The local-only `docs/datasets.md` can
-record machine-specific paths and inventories, but it must not be committed.
+Keep datasets, checkpoints, and their provenance outside Git. Run
+`python tools/dataset_inventory.py` to update the private inventory.

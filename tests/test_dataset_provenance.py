@@ -1,4 +1,5 @@
 import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -84,3 +85,15 @@ def test_repository_datasets_have_valid_records_when_present():
     entries = [inv.describe(p, r) for r in inv.CONFIG["roots"] for p in inv.discover(ROOT / r)]
     missing = [e["name"] for e in entries if any("no provenance record" in p for p in e["problems"])]
     assert missing == []
+
+
+def test_inventory_defaults_create_ignored_outputs(tmp_path, monkeypatch):
+    paths = [inv.CONFIG["markdown"], inv.CONFIG["index"]]
+    ignored = subprocess.check_output(["git", "check-ignore", "--", *paths],
+                                      cwd=ROOT, text=True).splitlines()
+    assert ignored == paths
+
+    config = dict(inv.CONFIG, roots=[], historical_catalog="missing.json")
+    monkeypatch.setattr(inv, "ROOT", tmp_path)
+    assert inv.run(config) == 0
+    assert all((tmp_path / path).is_file() for path in paths)

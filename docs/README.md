@@ -1,17 +1,9 @@
 # Documentation
 
-Current production: [Release 4.10 — Search-guided policy](releases/4.10.md).
-Search retains the 4.03 implementation; quantized policy weights are updated.
-
-- [plan.md](plan.md) — the canonical production state, measured results,
-  historical network matrix, active work, and roadmap.
-- [scripts.md](scripts.md) — canonical runners, internal stages, and
-  input/output contracts.
-- [engine-lab.md](engine-lab.md) — engine laboratory and CI workflows.
-- [local-teaching.md](local-teaching.md) — local teaching and data-generation
-  tools.
-
-Component-specific README files remain next to the component they document.
-
-[training-data.md](training-data.md) defines canonical fields, source names,
-target confidence, mixture weights, and validation contracts.
+- [Current release](releases/4.10.md)
+- [Project state and roadmap](plan.md)
+- [Repository layout](repository-layout.md)
+- [Engine lab and benchmarks](engine-lab.md)
+- [Script catalog](scripts.md)
+- [Local training tools](local-teaching.md)
+- [Training data contract](training-data.md)

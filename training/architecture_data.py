@@ -17,7 +17,7 @@ if str(ROOT) not in sys.path:
 if str(ROOT / "training") not in sys.path:
     sys.path.insert(0, str(ROOT / "training"))
 from mix_experimental_datasets import REQUIRED, _sha256, _atomic_json
-from prepare_temporal_search import encode, STATE_KEYS
+from prepare_temporal_search import encode, read_source_aliases, STATE_KEYS
 
 # These source declarations preserve the production curriculum. Composite
 # ancestors remain in the inventory but do not add duplicate gradient mass.
@@ -78,7 +78,9 @@ def inventory(roots):
         elif path.exists():
             candidates.extend(path.rglob("dataset.npz"))
             candidates.extend(p.parent for p in path.rglob("dataset.manifest.json") if not (p.parent/"dataset.npz").exists())
-    master_present = any(p.parent.name == "prepared_training" for p in candidates if p.is_file())
+    aliases = read_source_aliases()
+    master_present = any(aliases.get(p.parent.name, p.parent.name) == "prepared_training"
+                         for p in candidates if p.is_file())
     seen = set()
     for path in sorted(set(p.resolve() for p in candidates)):
         name = path.parent.name if path.is_file() else path.name
@@ -94,7 +96,7 @@ def inventory(roots):
                     row.update(status="excluded", reason="missing_canonical_fields")
                 elif not {"group_id", "opening_index"}.intersection(fields):
                     row.update(status="excluded", reason="missing_trajectory_group_provenance")
-                elif master_present and name in ANCESTORS:
+                elif master_present and aliases.get(name, name) in ANCESTORS:
                     row.update(status="covered", reason="included_in_prepared_training")
             else:
                 manifest = json.loads((path/"dataset.manifest.json").read_text(encoding="utf-8"))

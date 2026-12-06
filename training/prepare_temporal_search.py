@@ -24,6 +24,7 @@ CONFIG = {
     'downloads': str(ROOT/'data/teaching/temporal-preparation/downloads.jsonl'),
     'output': str(ROOT/'data/teaching/temporal-preparation/dataset'),
     'reference': str(ROOT/'data/nnue/nnue_weights.bin'),
+    'source_aliases': str(ROOT/'artifacts/private/training/legacy-input-names.json'),
     'architecture': 'multipath_phase_contact_bucketed', 'hidden': 512,
     'target_mode': 'temporal',
     'horizons': [0, 4, 8, 16], 'horizon_weights': [0.5, 0.25, 0.125, 0.0625],
@@ -35,6 +36,18 @@ CONFIG = {
 }
 STATE_KEYS = ('own_pawn', 'opp_pawn', 'walls_h', 'walls_v', 'walls_left_own',
               'walls_left_opp', 'own_dist', 'opp_dist')
+
+
+def read_source_aliases(path=CONFIG['source_aliases']):
+    """Read private mappings from historical identifiers to source types."""
+    path = Path(path)
+    return json.loads(path.read_text(encoding='utf-8')) if path.is_file() else {}
+
+
+def source_weight(file, config):
+    """Return the weight for an input without changes to its provenance."""
+    kind = file['kind']
+    return config['source_weights'][config.get('source_aliases', {}).get(kind, kind)]
 
 
 def temporal_target(ply, side, values, length, outcome, horizons, coefficients, terminal_weight):
@@ -129,7 +142,7 @@ def raw_games(file, cfg, stats):
                 value,future = temporal_target(ply,side,values,length,outcome,cfg['horizons'],cfg['horizon_weights'],cfg['outcome_weight'])
                 stats['temporal_rows'] += 1; stats['rows_with_future'] += future
                 commands.append(' '.join(search['history']))
-                confidence = cfg['source_weights'][file['kind']]*min(2.5,quality)
+                confidence = source_weight(file, cfg)*min(2.5,quality)
                 rows.append((value,policy,auxiliary,confidence,split_group(group,cfg),file['kind']))
     states = encode(commands) if commands else []
     for state,row in zip(states,rows):
@@ -168,7 +181,7 @@ def stored_shard(file, meta_file, cfg, stats):
             value,future = temporal_target(ply,side,values,int(meta['length']),outcome,cfg['horizons'],cfg['horizon_weights'],cfg['outcome_weight'])
             stats['temporal_rows'] += 1; stats['rows_with_future'] += future
             commands.append('@state '+' '.join(str(v) for v in state[:6]))
-            rows.append((value,policy,policy,cfg['source_weights'][file['kind']],split_group(group,cfg),file['kind']))
+            rows.append((value,policy,policy,source_weight(file, cfg),split_group(group,cfg),file['kind']))
     states = encode(commands) if commands else []
     for state,row in zip(states,rows):
         if state is None:
@@ -191,7 +204,7 @@ def wall_positions(file, targets_file, cfg, stats):
         if not np.isfinite(policy).all() or policy.sum()<=0 or not math.isfinite(value) or abs(value)>1:
             stats['excluded_bad_wall_target'] += 1;continue
         policy = policy/policy.sum()
-        yield state,(value,policy,policy,cfg['source_weights'][file['kind']],split_group('wall:'+pos['id'],cfg),file['kind'])
+        yield state,(value,policy,policy,source_weight(file, cfg),split_group('wall:'+pos['id'],cfg),file['kind'])
 
 
 def main():
@@ -199,12 +212,14 @@ def main():
     parser.add_argument('--downloads',default=CONFIG['downloads']);parser.add_argument('--output',default=CONFIG['output'])
     parser.add_argument('--reference',default=CONFIG['reference']);parser.add_argument('--hidden',type=int,default=CONFIG['hidden'])
     parser.add_argument('--architecture',default=CONFIG['architecture'])
+    parser.add_argument('--source-aliases', default=CONFIG['source_aliases'])
     parser.add_argument('--seed',type=int,default=CONFIG['seed'])
     parser.add_argument('--target-mode',choices=('current','temporal'),default=CONFIG['target_mode'])
     parser.add_argument('--horizons',type=json.loads,default=None)
     parser.add_argument('--horizon-weights',type=json.loads,default=None)
     parser.add_argument('--outcome-weight',type=float,default=CONFIG['outcome_weight'])
     cfg = dict(CONFIG,**vars(parser.parse_args()));out = Path(cfg['output']);out.mkdir(parents=True,exist_ok=True)
+    cfg['source_aliases'] = read_source_aliases(cfg['source_aliases'])
     cfg.update(target_settings(cfg['target_mode'],cfg['horizons'],cfg['horizon_weights'],cfg['outcome_weight']))
     text = Path(cfg['downloads']).read_text()
     files = [json.loads(line) for line in text.splitlines() if line.strip()] if cfg['downloads'].endswith('.jsonl') else json.loads(text)
@@ -239,7 +254,7 @@ def main():
             if metadata is None:
                 stats['excluded_unpaired_shards'] += 1;continue
             iterator = stored_shard(f,metadata,cfg,stats)
-        elif f['title']=='positions.jsonl' and f['kind'] in ('wall_targets','gumbel_targets'):
+        elif f['title']=='positions.jsonl' and cfg['source_aliases'].get(f['kind'], f['kind']) in ('wall_targets','gumbel_targets'):
             target = lookup.get(str(Path(f['path']).with_name('targets.npz')))
             if target is not None:
                 iterator = wall_positions(f,target,cfg,stats)

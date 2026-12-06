@@ -20,6 +20,8 @@ from pathlib import Path
 from typing import Dict, Any, Optional, Tuple, List
 import psutil
 
+from colab.private import workload_name
+
 # Anti-bot stealth initialization script adapted from TikTok automation engine
 STEALTH_JS = """
 if (navigator.webdriver) {
@@ -606,7 +608,7 @@ def trigger_cell_execution(
                 w = WORKERS.get(worker_or_id, {})
             except Exception:
                 w = {}
-            drive_dir = w.get("drive_dir", "/content/drive/MyDrive/zquoridor_data/candidate_selfplay")
+            drive_dir = w.get("drive_dir", f"/content/drive/MyDrive/zquoridor_data/{workload_name('candidate_selfplay')}")
             positions = w.get("positions", "")
             extra_args = w.get("extra_args", "")
             cmd_args = f"--positions {positions}" if positions else ""

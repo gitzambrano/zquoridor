@@ -180,7 +180,7 @@ def test_worker(wid: int, mode_choice: str = "cpu"):
                 "--schedule-origin", str(PROFILE_CONFIG["schedule_origin"]),
                 "--opening-temperature", str(PROFILE_CONFIG["opening_temperature"]),
                 "--temperature-plies", str(PROFILE_CONFIG["temperature_plies"]),
-                "--output", f"/content/drive/MyDrive/zquoridor_data/engine_selfplay/worker_{wid}",
+                "--output", f"{PROFILE_CONFIG['cpu_selfplay_drive_root']}/worker_{wid}",
                 "--zq-executable", f"{rt_dir}/zquoridor_uci",
                 "--no-auto-setup",
                 "--resume",

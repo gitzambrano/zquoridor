@@ -28,6 +28,7 @@ if str(CURRENT_DIR) not in sys.path:
     sys.path.insert(0, str(CURRENT_DIR))
 
 from colab.config import WORKERS, BOOTLOADER_TEMPLATE
+from colab.private import workload_name
 from colab.playwright.browser_utils import (
     is_cdp_reachable,
     is_profile_in_use,
@@ -155,7 +156,7 @@ def run_watchdog(cfg: Dict[str, Any]) -> None:
                     continue
                 w = WORKERS[wid]
                 page = sess["page"]
-                keywords = w.get("target_keywords", ["run_colab_worker.py", "candidate_selfplay", "contact_soup", "zquoridor"])
+                keywords = w.get("target_keywords", ["run_colab_worker.py", workload_name("candidate_selfplay"), "contact_soup", "zquoridor"])
                 print(f"[{w['name']}] Stopping any active cell execution...")
                 stop_cell_execution(page)
                 dismiss_modals(page)

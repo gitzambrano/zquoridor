@@ -6,7 +6,7 @@ import pytest
 import torch
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'training'))
-from prepare_temporal_search import temporal_target, canonical_policy
+from prepare_temporal_search import canonical_policy, read_source_aliases, source_weight, temporal_target
 from mirror_augmentation import stochastic_mirror_dict_h, ACTION_MIRROR_H
 from run_experiment import _epoch, CONFIG
 from student_model import Student
@@ -46,3 +46,13 @@ def test_per_head_weight_changes_only_the_requested_loss_component():
     after=_epoch(model,data,np.arange(2),cfg,'cpu')
     assert after['loss'] == pytest.approx(2*before['loss'])
     assert after['policy_kl'] == pytest.approx(before['policy_kl'])
+
+
+def test_private_alias_selects_source_weight_without_replacing_provenance(tmp_path):
+    aliases = tmp_path / "source-aliases.json"
+    aliases.write_text('{"historical_run": "engine_selfplay"}', encoding="utf-8")
+    config = {"source_aliases": read_source_aliases(aliases),
+              "source_weights": {"engine_selfplay": 0.8}}
+    record = {"kind": "historical_run"}
+    assert source_weight(record, config) == 0.8
+    assert record["kind"] == "historical_run"

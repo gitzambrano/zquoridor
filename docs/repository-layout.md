@@ -7,12 +7,12 @@
 | `build/` | Native and WebAssembly build entry points. |
 | `training/` | Training, quantization, and campaign implementations. |
 | `tools/` | Local benchmarks, arena, self-play, and data utilities. |
-| `tools/campaigns/` | Scripts that built one specific dataset or campaign. |
+| `tools/campaigns/` | Campaign runners. |
 | `colab/` | All current cloud transport, monitoring, remote workload, and notebook implementations. |
 | `tests/` | Automated regression and contract checks. |
 | `docs/` | Roadmap, runner catalog, and repository contracts. |
-| `artifacts/` | Ignored generated logs, audit reports, caches, and local environments. |
-| `data/` and `results/` | Engine artifacts and ignored datasets or experiment outputs according to `.gitignore`. |
+| `artifacts/` | Ignored reports, caches, and private operator records. |
+| `data/` and `results/` | Release assets and ignored local outputs. |
 | `experimental/` | Isolated experimental lines and frozen release snapshots. |
 
 ## Colab organization
@@ -49,5 +49,6 @@ Run `python tools/audit_repository.py` for source layout and duplicate classific
 Run `python -m colab.privacy_check` before staging cloud changes.
 Run `python tools/script_catalog.py --check` after you add, move, or document a script.
 Run `python tools/dataset_inventory.py --check` after you add or change a dataset.
-Reports stay in ignored artifact directories. Private identities and tokens stay
-in the external local configuration. Neither check rewrites Git history.
+Keep archive locations in private operator configuration. Keep inventories,
+provenance, and training input lists in private storage. Local reports use
+`artifacts/private/` and stay outside Git.

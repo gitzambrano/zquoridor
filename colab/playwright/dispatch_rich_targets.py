@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from colab.config import WORKERS
+from colab.config import GUMBEL_TARGET_DIR, WALL_TARGET_DIR, WORKERS
 from colab.playwright.browser_utils import is_cdp_reachable, solve_recaptcha_playwright, find_profile_process
 
 BOOTLOADER_TEMPLATE = """from google.colab import drive
@@ -90,28 +90,28 @@ print('Launching: {job_label}', flush=True)
 JOB_SPECS = {
     1: {
         "job_label": "Wall Drops v4.10 (Medium Mazes: 3-8 walls) [Target: 1,000,000]",
-        "output_dir": "/content/drive/MyDrive/zquoridor_data/wall_target_runs/worker_1",
-        "cli_command": "python -u tools/generate_wall_drops.py --count 1000000 --min-walls 3 --max-walls 8 --pawn-walk-plies 4 --move-time-ms 20 --teacher zquoridor-4.10 --zq-executable /content/zquoridor_runtime/zquoridor_uci --output /content/drive/MyDrive/zquoridor_data/wall_target_runs/worker_1 --seed 1000001",
+        "output_dir": f"/content/drive/MyDrive/zquoridor_data/{WALL_TARGET_DIR}/worker_1",
+        "cli_command": f"python -u tools/generate_wall_drops.py --count 1000000 --min-walls 3 --max-walls 8 --pawn-walk-plies 4 --move-time-ms 20 --teacher zquoridor-4.10 --zq-executable /content/zquoridor_runtime/zquoridor_uci --output /content/drive/MyDrive/zquoridor_data/{WALL_TARGET_DIR}/worker_1 --seed 1000001",
     },
     2: {
         "job_label": "Wall Drops v4.10 (Extreme Mazes: 8-14 walls) [Target: 1,000,000]",
-        "output_dir": "/content/drive/MyDrive/zquoridor_data/wall_target_runs/worker_2",
-        "cli_command": "python -u tools/generate_wall_drops.py --count 1000000 --min-walls 8 --max-walls 14 --pawn-walk-plies 4 --move-time-ms 20 --teacher zquoridor-4.10 --zq-executable /content/zquoridor_runtime/zquoridor_uci --output /content/drive/MyDrive/zquoridor_data/wall_target_runs/worker_2 --seed 2000002",
+        "output_dir": f"/content/drive/MyDrive/zquoridor_data/{WALL_TARGET_DIR}/worker_2",
+        "cli_command": f"python -u tools/generate_wall_drops.py --count 1000000 --min-walls 8 --max-walls 14 --pawn-walk-plies 4 --move-time-ms 20 --teacher zquoridor-4.10 --zq-executable /content/zquoridor_runtime/zquoridor_uci --output /content/drive/MyDrive/zquoridor_data/{WALL_TARGET_DIR}/worker_2 --seed 2000002",
     },
     3: {
         "job_label": "Gumbel AlphaZero Sequential Halving v4.10 (Top-K=8, 15ms) [Target: 50,000]",
-        "output_dir": "/content/drive/MyDrive/zquoridor_data/gumbel_target_runs/worker_3",
-        "cli_command": "python -u tools/generate_gumbel_sims.py --count 50000 --top-k 8 --c-scale 2.0 --move-time-ms 15 --teacher zquoridor-4.10-gumbel --zq-executable /content/zquoridor_runtime/zquoridor_uci --output /content/drive/MyDrive/zquoridor_data/gumbel_target_runs/worker_3 --seed 3000003",
+        "output_dir": f"/content/drive/MyDrive/zquoridor_data/{GUMBEL_TARGET_DIR}/worker_3",
+        "cli_command": f"python -u tools/generate_gumbel_sims.py --count 50000 --top-k 8 --c-scale 2.0 --move-time-ms 15 --teacher zquoridor-4.10-gumbel --zq-executable /content/zquoridor_runtime/zquoridor_uci --output /content/drive/MyDrive/zquoridor_data/{GUMBEL_TARGET_DIR}/worker_3 --seed 3000003",
     },
     4: {
         "job_label": "Gumbel AlphaZero Sequential Halving v4.10 (Top-K=8, 15ms) [Target: 50,000]",
-        "output_dir": "/content/drive/MyDrive/zquoridor_data/gumbel_target_runs/worker_4",
-        "cli_command": "python -u tools/generate_gumbel_sims.py --count 50000 --top-k 8 --c-scale 2.0 --move-time-ms 15 --teacher zquoridor-4.10-gumbel --zq-executable /content/zquoridor_runtime/zquoridor_uci --output /content/drive/MyDrive/zquoridor_data/gumbel_target_runs/worker_4 --seed 4000004",
+        "output_dir": f"/content/drive/MyDrive/zquoridor_data/{GUMBEL_TARGET_DIR}/worker_4",
+        "cli_command": f"python -u tools/generate_gumbel_sims.py --count 50000 --top-k 8 --c-scale 2.0 --move-time-ms 15 --teacher zquoridor-4.10-gumbel --zq-executable /content/zquoridor_runtime/zquoridor_uci --output /content/drive/MyDrive/zquoridor_data/{GUMBEL_TARGET_DIR}/worker_4 --seed 4000004",
     },
     5: {
         "job_label": "Gumbel Deep Planning v4.10 (Top-K=16, 20ms) [Target: 50,000]",
-        "output_dir": "/content/drive/MyDrive/zquoridor_data/gumbel_target_runs/worker_5",
-        "cli_command": "python -u tools/generate_gumbel_sims.py --count 50000 --top-k 16 --c-scale 2.5 --move-time-ms 20 --teacher zquoridor-4.10-gumbel --zq-executable /content/zquoridor_runtime/zquoridor_uci --output /content/drive/MyDrive/zquoridor_data/gumbel_target_runs/worker_5 --seed 5000005",
+        "output_dir": f"/content/drive/MyDrive/zquoridor_data/{GUMBEL_TARGET_DIR}/worker_5",
+        "cli_command": f"python -u tools/generate_gumbel_sims.py --count 50000 --top-k 16 --c-scale 2.5 --move-time-ms 20 --teacher zquoridor-4.10-gumbel --zq-executable /content/zquoridor_runtime/zquoridor_uci --output /content/drive/MyDrive/zquoridor_data/{GUMBEL_TARGET_DIR}/worker_5 --seed 5000005",
     },
 }
 

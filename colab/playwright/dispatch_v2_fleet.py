@@ -101,7 +101,7 @@ def deploy_cell(session: dict, force: bool = False) -> bool:
     print(f"  Worker {wid} [{mode}]: Verifying notebook cell...", flush=True)
 
     # Check if already running the target revision
-    state = page.evaluate("""() => {
+    state = page.evaluate("""(driveDir) => {
         const nb = globalThis.colab?.global?.notebook;
         if (!nb || !nb.cells || nb.cells.length === 0) return { error: 'no_cells' };
         const cell = nb.cells[0];
@@ -110,10 +110,10 @@ def deploy_cell(session: dict, force: bool = False) -> bool:
             isSearchGame: txt.includes('run_search_games.py'),
             isRunning: cell.isRunning ? cell.isRunning() : false,
             hasNewRevision: txt.includes('38f17b80d4dc1aaa1dc5fbfe65a2f5ac8cd3f07f'),
-            hasTargetDrive: txt.includes('search_games') || txt.includes('engine_selfplay'),
+            hasTargetDrive: txt.includes(driveDir),
             textSnippet: txt.slice(0, 100).replace(/\\n/g, ' ')
         };
-    }""")
+    }""", profile["drive_dir"])
     print(f"  Worker {wid} current cell: {state}", flush=True)
 
     if not force and state.get("isRunning") and state.get("hasNewRevision") and state.get("hasTargetDrive"):
@@ -212,7 +212,6 @@ def main():
     print("=================================================================", flush=True)
     print("ZQUORIDOR 4.0 (858) FLEET DISPATCHER & KEEP-ALIVE MONITOR", flush=True)
     print(f"Workers: {args.workers} | Revision: 38f17b80d4dc1aaa1dc5fbfe65a2f5ac8cd3f07f", flush=True)
-    print(f"GPU Root: search_games | CPU Root: engine_selfplay", flush=True)
     print("=================================================================", flush=True)
 
     with sync_playwright() as p:

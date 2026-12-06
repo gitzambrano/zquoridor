@@ -1,8 +1,8 @@
 # Training data contract
 
-This document defines source names, target semantics, and mixture weights.
-`plan.md` owns measurements and collection status. The ignored `datasets.md`
-owns the local file inventory. Experiment README files own model specifications.
+This document defines the state format, target semantics, and validation
+requirements. Supply approved inputs explicitly through the training
+configuration.
 
 ## Canonical state and targets
 
@@ -21,87 +21,22 @@ Optional arrays include `aux_policy_target`, `policy_sample_weight`,
 and `search_budget_ms`. A zero head weight means that the row has no target
 for that head. A normalized placeholder policy then contributes zero loss.
 
-## Source names and provenance
+## Provenance and input verification
 
-### Standardized Drive Archive Layout
+Record the source, parent hashes, generator settings, transformations, and
+split lineage for each dataset. Keep provenance, input lists, and inventory
+reports in private storage.
 
-The network archive root (configured in `~/.config/colab-cli/[private archive reference]`) is organized into four standardized directories plus a root `README.md`:
+Verify the selected source versions and their SHA-256 values against the
+private input manifest before training. For an archive, verify the package
+and its member inventory before placing approved files in a training input
+directory. Keep unaudited and quarantined data outside the input paths.
 
-| Directory | Contents |
-|---|---|
-| `[private archive reference]/` | `DATASET_SUMMARY.md`, `[private archive reference].json`, `[private archive reference].zip`, `[private archive reference].json`, `[private archive reference].md`, `[private archive reference].md`, `Provenance-2026-11-30.*`, `[private archive reference].json`, `Worker-2-*`, `[private archive reference].json`, and historical docs. |
-| `[private archive reference]/` | `[private archive reference]/` (verified mirror of local `data/`, `results/`, `experimental/`, `artifacts/`) and `[private archive reference]/` (`zquoridor_data/`). |
-| `[private archive reference]/` | Historical Colab worker ZIPs (`worker-2`..`worker-5`) with `.provenance.json` sidecars. |
-| `[private archive reference]/` | `[private archive reference].zip`, `[private archive reference].zip`, `[private archive reference].json`, and `.provenance.json` sidecars. |
+A 27-byte legacy record does not preserve the original mover. A 32-byte V2
+record does not contain a complete V3 policy target. Prepare raw records
+and verify the canonical fields and groups before training.
 
-Local SHA-256 verification logs and catalogs are mirrored in the ignored `docs/[private archive reference]/` directory.
-
-Use `family_version_worker_snapshot` for a new materialized source. Keep the
-worker number in its download ledger. Do not place account identities or Drive
-resource IDs in tracked files. Preparation adds a stable path digest when
-several accounts use the same family name.
-
-The catalog assigns one status to each discovered corpus:
-
-- `available`: The input contains the required canonical fields and groups.
-- `covered`: A selected descendant already contains these records, or this
-  input changes only weights on an existing corpus.
-- `excluded`: The input lacks a required field, group provenance, or completion.
-
-The production master retains its historical nominal sample weights. Its
-background anchor and teacher curriculum remain part of the mixture. The
-stored replay used for the central fine-tune remains a separate source.
-The catalog does not count the master ancestors a second time.
-
-The standard catalog scans canonical `dataset.npz` files and completed
-directory datasets. A raw binary, legacy heuristic record, inference cache,
-or unaligned target archive is not an eligible training corpus. Use the
-existing replay preparers before adding those inputs. All eligible canonical
-sources enter the mixture without a position cap. `--sources-file` can supply
-an explicit list of sources, provenance settings, and fractions.
-
-## Recovery from the network archive
-
-1. Read the Zquoridor entry in the private locator
-   `~/.config/colab-cli/[private archive reference]`. Open the archive root for
-   preserved snapshots or the principal data root for worker 7 originals.
-2. Use the dataset catalog to resolve the source, relative paths, and
-   archive revision. Download the selected files or packages to a staging
-   directory outside the trainer's discovery paths.
-3. Compare SHA-256 and byte length against the inventory. For packages,
-   verify the package before extraction. Compare the relative paths, file
-   count, byte lengths, and member SHA-256 values against the inventory.
-4. Select only the files named in the frozen next-training input manifest.
-   If the manifest is absent, empty, or fails verification, stop the archive
-   restore for training. Use the manifest to supply the explicit source list.
-5. Preserve the producer manifests, logs, and sidecars beside the archived
-   data. Record the parent hashes and transformations for each prepared
-   dataset. Regenerate the tracked index with `python tools/dataset_inventory.py`.
-
-Keep historical corpora, sources pending audit, and quarantined sources
-outside the trainer's discovery paths. Record duplicate instances by hash
-and preserve every source reference. Review canonical state overlap and
-split lineage separately from file identity.
-
-
-## Default source budgets
-
-These fractions control base gradient mass independently in each split.
-Members of a pool share its budget in proportion to eligible capped mass.
-
-| Pool | Base fraction | Policy quality | Value quality |
-| --- | ---: | ---: | ---: |
-| Historical curriculum | 0.25 | 0.8 | 1.0 |
-| Replay | 0.15 | 0.8 | 1.0 |
-| Search teachers | 0.15 | 1.5 to 2.0 | 1.5 to 2.0 |
-| Wall Drops root visits | 0.10 | 2.0 | 1.5 |
-| Gumbel completed policies | 0.15 | 4.0 | 2.0 |
-| Temporal search values | 0.20 | 1.0 | 3.0 |
-
-These are initial experiment settings, not measured optimal weights. Missing
-pools redistribute their base budget proportionally among available pools.
-The source manifest records effective fractions. The five-account check
-remains active even if an entire pool is absent.
+## Evidence weights
 
 The mixer preserves existing per-head multipliers. It applies the source
 quality multiplier separately to policy, value, and auxiliary policy. A
@@ -109,8 +44,7 @@ recorded search effort can add a square-root multiplier limited to 0.5 to 2.
 Effort references belong to a single search family. Alpha-beta depth and MCTS
 simulations are not interchangeable. Missing effort metadata adds no bonus.
 Head multipliers have a default cap of 12. Source sample weights have a cap
-of 30 before pool normalization. The campaign disables further effective
-clipping in the trainer to preserve the selected mixture.
+of 30 before pool normalization.
 
 For a state, the mixer accumulates each head target with that head's evidence
 mass. It divides by the head mass to obtain the target. It stores head mass

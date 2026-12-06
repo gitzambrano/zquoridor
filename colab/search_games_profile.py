@@ -9,8 +9,10 @@ from typing import Any, Mapping
 
 try:
     from .config import WORKERS
+    from .private import workload_name
 except ImportError:
     from config import WORKERS
+    from private import workload_name
 
 
 CONFIG = {
@@ -18,8 +20,8 @@ CONFIG = {
     "revision": "38f17b80d4dc1aaa1dc5fbfe65a2f5ac8cd3f07f",
     "repository_url": "https://github.com/gitzambrano/zquoridor.git",
     "checkout_root": "/content/zquoridor_search_games",
-    "drive_root": "/content/drive/MyDrive/zquoridor_data/search_games",
-    "cpu_selfplay_drive_root": "/content/drive/MyDrive/zquoridor_data/engine_selfplay",
+    "drive_root": f"/content/drive/MyDrive/zquoridor_data/{workload_name('search_games')}",
+    "cpu_selfplay_drive_root": f"/content/drive/MyDrive/zquoridor_data/{workload_name('engine_selfplay')}",
     "pairs": 50000,
     "batch_games": 250,
     "export_targets": True,
@@ -208,7 +210,7 @@ def build_worker_profile(
     is_cpu_selfplay = (worker_id == 2) or (settings.get("mode") == "zquoridor-selfplay")
 
     if is_cpu_selfplay:
-        drive_root = settings.get("cpu_selfplay_drive_root", "/content/drive/MyDrive/zquoridor_data/engine_selfplay")
+        drive_root = settings["cpu_selfplay_drive_root"]
         drive_dir = f"{str(drive_root).rstrip('/')}/worker_{worker_id}"
         mode = "zquoridor-selfplay"
     else:
@@ -291,7 +293,7 @@ def build_worker_profile(
         seed=seed,
         positions="",
         extra_args=shlex.join(arguments),
-        target_keywords=["run_search_games.py", "search_games" if not is_cpu_selfplay else "engine_selfplay"],
+        target_keywords=["run_search_games.py", drive_dir.rstrip("/").rsplit("/", 2)[-2]],
         target_shard_prefix=f"worker_{worker_id}",
         checkout_dir=checkout_dir,
         checkout_dir_literal=repr(checkout_dir),

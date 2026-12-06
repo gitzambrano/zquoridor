@@ -7,6 +7,8 @@ bootloader template executed on Google Colab virtual machines.
 from pathlib import Path
 from typing import Dict, Any, List
 
+from colab.private import workload_name
+
 PROFILES_DIR = Path(__file__).resolve().parent / "profiles"
 
 # Resilient Python/bash bootloader executed inside the Colab cell.
@@ -74,6 +76,9 @@ print('Launching: {job_label}', flush=True)
 """
 
 # Worker configurations: 2 Wall Placement + 3 Gumbel Sims (v4.10)
+WALL_TARGET_DIR = workload_name("wall_target_runs")
+GUMBEL_TARGET_DIR = workload_name("gumbel_target_runs")
+
 WORKERS: Dict[int, Dict[str, Any]] = {
     1: {
         "name": "Colab 1 (Wall Drops v4.10)",
@@ -84,10 +89,10 @@ WORKERS: Dict[int, Dict[str, Any]] = {
         "notebook_url": 'https://colab.research.google.com/drive/NOTEBOOK_ID_1',
         "cdp_port": 9001,
         "job_label": "Wall Drops v4.10 (Medium Mazes: 3-8 walls) [Target: 1,000,000]",
-        "output_dir": "/content/drive/MyDrive/zquoridor_data/wall_target_runs/worker_1",
-        "drive_dir": "/content/drive/MyDrive/zquoridor_data/wall_target_runs/worker_1",
-        "cli_command": "python -u tools/generate_wall_drops.py --count 1000000 --min-walls 3 --max-walls 8 --pawn-walk-plies 4 --move-time-ms 20 --teacher zquoridor-4.10 --zq-executable /content/zquoridor_runtime/zquoridor_uci --output /content/drive/MyDrive/zquoridor_data/wall_target_runs/worker_1 --seed 1000001",
-        "target_keywords": ["generate_wall_drops.py", "wall_target_runs", "zquoridor", "Medium Mazes"],
+        "output_dir": f"/content/drive/MyDrive/zquoridor_data/{WALL_TARGET_DIR}/worker_1",
+        "drive_dir": f"/content/drive/MyDrive/zquoridor_data/{WALL_TARGET_DIR}/worker_1",
+        "cli_command": f"python -u tools/generate_wall_drops.py --count 1000000 --min-walls 3 --max-walls 8 --pawn-walk-plies 4 --move-time-ms 20 --teacher zquoridor-4.10 --zq-executable /content/zquoridor_runtime/zquoridor_uci --output /content/drive/MyDrive/zquoridor_data/{WALL_TARGET_DIR}/worker_1 --seed 1000001",
+        "target_keywords": ["generate_wall_drops.py", WALL_TARGET_DIR, "zquoridor", "Medium Mazes"],
         "target_shard_prefix": "wd_w1_",
         "bootloader_template": BOOTLOADER_TEMPLATE,
     },
@@ -100,10 +105,10 @@ WORKERS: Dict[int, Dict[str, Any]] = {
         "notebook_url": 'https://colab.research.google.com/drive/NOTEBOOK_ID_2',
         "cdp_port": 9002,
         "job_label": "Wall Drops v4.10 (Extreme Mazes: 8-14 walls) [Target: 1,000,000]",
-        "output_dir": "/content/drive/MyDrive/zquoridor_data/wall_target_runs/worker_2",
-        "drive_dir": "/content/drive/MyDrive/zquoridor_data/wall_target_runs/worker_2",
-        "cli_command": "python -u tools/generate_wall_drops.py --count 1000000 --min-walls 8 --max-walls 14 --pawn-walk-plies 4 --move-time-ms 20 --teacher zquoridor-4.10 --zq-executable /content/zquoridor_runtime/zquoridor_uci --output /content/drive/MyDrive/zquoridor_data/wall_target_runs/worker_2 --seed 2000002",
-        "target_keywords": ["generate_wall_drops.py", "wall_target_runs", "zquoridor", "Extreme Mazes"],
+        "output_dir": f"/content/drive/MyDrive/zquoridor_data/{WALL_TARGET_DIR}/worker_2",
+        "drive_dir": f"/content/drive/MyDrive/zquoridor_data/{WALL_TARGET_DIR}/worker_2",
+        "cli_command": f"python -u tools/generate_wall_drops.py --count 1000000 --min-walls 8 --max-walls 14 --pawn-walk-plies 4 --move-time-ms 20 --teacher zquoridor-4.10 --zq-executable /content/zquoridor_runtime/zquoridor_uci --output /content/drive/MyDrive/zquoridor_data/{WALL_TARGET_DIR}/worker_2 --seed 2000002",
+        "target_keywords": ["generate_wall_drops.py", WALL_TARGET_DIR, "zquoridor", "Extreme Mazes"],
         "target_shard_prefix": "wd_w2_",
         "bootloader_template": BOOTLOADER_TEMPLATE,
     },
@@ -116,10 +121,10 @@ WORKERS: Dict[int, Dict[str, Any]] = {
         "notebook_url": 'https://colab.research.google.com/drive/NOTEBOOK_ID_3',
         "cdp_port": 9003,
         "job_label": "Gumbel AlphaZero Sequential Halving v4.10 (Top-K=8, 15ms) [Target: 50,000]",
-        "output_dir": "/content/drive/MyDrive/zquoridor_data/gumbel_target_runs/worker_3",
-        "drive_dir": "/content/drive/MyDrive/zquoridor_data/gumbel_target_runs/worker_3",
-        "cli_command": "python -u tools/generate_gumbel_sims.py --count 50000 --top-k 8 --c-scale 2.0 --move-time-ms 15 --teacher zquoridor-4.10-gumbel --zq-executable /content/zquoridor_runtime/zquoridor_uci --output /content/drive/MyDrive/zquoridor_data/gumbel_target_runs/worker_3 --seed 3000003",
-        "target_keywords": ["generate_gumbel_sims.py", "gumbel_target_runs", "zquoridor", "Sequential Halving"],
+        "output_dir": f"/content/drive/MyDrive/zquoridor_data/{GUMBEL_TARGET_DIR}/worker_3",
+        "drive_dir": f"/content/drive/MyDrive/zquoridor_data/{GUMBEL_TARGET_DIR}/worker_3",
+        "cli_command": f"python -u tools/generate_gumbel_sims.py --count 50000 --top-k 8 --c-scale 2.0 --move-time-ms 15 --teacher zquoridor-4.10-gumbel --zq-executable /content/zquoridor_runtime/zquoridor_uci --output /content/drive/MyDrive/zquoridor_data/{GUMBEL_TARGET_DIR}/worker_3 --seed 3000003",
+        "target_keywords": ["generate_gumbel_sims.py", GUMBEL_TARGET_DIR, "zquoridor", "Sequential Halving"],
         "target_shard_prefix": "gs_w3_",
         "bootloader_template": BOOTLOADER_TEMPLATE,
     },
@@ -132,10 +137,10 @@ WORKERS: Dict[int, Dict[str, Any]] = {
         "notebook_url": 'https://colab.research.google.com/drive/NOTEBOOK_ID_4',
         "cdp_port": 9004,
         "job_label": "Gumbel AlphaZero Sequential Halving v4.10 (Top-K=8, 15ms) [Target: 50,000]",
-        "output_dir": "/content/drive/MyDrive/zquoridor_data/gumbel_target_runs/worker_4",
-        "drive_dir": "/content/drive/MyDrive/zquoridor_data/gumbel_target_runs/worker_4",
-        "cli_command": "python -u tools/generate_gumbel_sims.py --count 50000 --top-k 8 --c-scale 2.0 --move-time-ms 15 --teacher zquoridor-4.10-gumbel --zq-executable /content/zquoridor_runtime/zquoridor_uci --output /content/drive/MyDrive/zquoridor_data/gumbel_target_runs/worker_4 --seed 4000004",
-        "target_keywords": ["generate_gumbel_sims.py", "gumbel_target_runs", "zquoridor", "Sequential Halving"],
+        "output_dir": f"/content/drive/MyDrive/zquoridor_data/{GUMBEL_TARGET_DIR}/worker_4",
+        "drive_dir": f"/content/drive/MyDrive/zquoridor_data/{GUMBEL_TARGET_DIR}/worker_4",
+        "cli_command": f"python -u tools/generate_gumbel_sims.py --count 50000 --top-k 8 --c-scale 2.0 --move-time-ms 15 --teacher zquoridor-4.10-gumbel --zq-executable /content/zquoridor_runtime/zquoridor_uci --output /content/drive/MyDrive/zquoridor_data/{GUMBEL_TARGET_DIR}/worker_4 --seed 4000004",
+        "target_keywords": ["generate_gumbel_sims.py", GUMBEL_TARGET_DIR, "zquoridor", "Sequential Halving"],
         "target_shard_prefix": "gs_w4_",
         "bootloader_template": BOOTLOADER_TEMPLATE,
     },
@@ -148,10 +153,10 @@ WORKERS: Dict[int, Dict[str, Any]] = {
         "notebook_url": 'https://colab.research.google.com/drive/NOTEBOOK_ID_5',
         "cdp_port": 9005,
         "job_label": "Gumbel Deep Planning v4.10 (Top-K=16, 20ms) [Target: 50,000]",
-        "output_dir": "/content/drive/MyDrive/zquoridor_data/gumbel_target_runs/worker_5",
-        "drive_dir": "/content/drive/MyDrive/zquoridor_data/gumbel_target_runs/worker_5",
-        "cli_command": "python -u tools/generate_gumbel_sims.py --count 50000 --top-k 16 --c-scale 2.5 --move-time-ms 20 --teacher zquoridor-4.10-gumbel --zq-executable /content/zquoridor_runtime/zquoridor_uci --output /content/drive/MyDrive/zquoridor_data/gumbel_target_runs/worker_5 --seed 5000005",
-        "target_keywords": ["generate_gumbel_sims.py", "gumbel_target_runs", "zquoridor", "Deep Planning"],
+        "output_dir": f"/content/drive/MyDrive/zquoridor_data/{GUMBEL_TARGET_DIR}/worker_5",
+        "drive_dir": f"/content/drive/MyDrive/zquoridor_data/{GUMBEL_TARGET_DIR}/worker_5",
+        "cli_command": f"python -u tools/generate_gumbel_sims.py --count 50000 --top-k 16 --c-scale 2.5 --move-time-ms 20 --teacher zquoridor-4.10-gumbel --zq-executable /content/zquoridor_runtime/zquoridor_uci --output /content/drive/MyDrive/zquoridor_data/{GUMBEL_TARGET_DIR}/worker_5 --seed 5000005",
+        "target_keywords": ["generate_gumbel_sims.py", GUMBEL_TARGET_DIR, "zquoridor", "Deep Planning"],
         "target_shard_prefix": "gs_w5_",
         "bootloader_template": BOOTLOADER_TEMPLATE,
     },

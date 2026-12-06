@@ -93,7 +93,7 @@ and NNUE parity. Browser tests live in `gui_web/` and use Playwright.
 | `build/`, `tests/` | Build scripts and native regression tests |
 | `gui_web/` | Browser UI, worker, WASM binding, browser tests |
 | `docs/` | Technical status, roadmap, and operational guides |
-| `data/` | Production weights and local data assets |
+| `data/` | Production weights and release metadata |
 
 ## Release 4.10 — Search-guided policy update
 
@@ -108,6 +108,7 @@ On the earlier 4.02 search, 400 paired games scored 54.13% against the prior pol
 ## Documentation
 
 - [Project state and roadmap](docs/plan.md)
+- [Repository layout](docs/repository-layout.md)
 - [Engine lab](docs/engine-lab.md)
 - [Local teaching tools](docs/local-teaching.md)
 - [Script catalog](docs/scripts.md)
@@ -129,27 +130,3 @@ NNUE checkpoint is identified by `data/nnue/release.json` and the SHA-256 of
 `data/nnue/nnue_weights_int8.bin`; search version and network checkpoint
 must not be conflated. Archived networks and search profiles reside in
 `experimental/`; the 768-hidden experiment remains outside production.
-
-## Repository organization and Colab operations
-
-See [repository layout](docs/repository-layout.md) for source roles and
-[Colab operations](colab/README.md) for the CLI and browser transports.
-All seven accounts use private local identity configuration. Source organization
-and privacy checks are available through `tools/audit_repository.py` and
-`python -m colab.privacy_check`.
-
-## Training Data & Historical Archive
-
-The secondary Drive holds archived datasets, worker snapshots, checkpoints and provenance. The local migration audit at `docs/[private archive reference]/[private archive reference].md` records which sources were inventoried, uploaded and verified by readback. Verify coverage and SHA-256 for the files you need before retiring a local source. Treat zero-byte shards as unusable until reconciled against the source inventory.
-
-- See [docs/datasets.md](docs/datasets.md) and [docs/training-data.md](docs/training-data.md) for the dataset inventory, standardized Drive layout (`[private archive reference]/`, `[private archive reference]/`, `[private archive reference]/`, `[private archive reference]/`), recovery procedure, `training/prepare_replay.py` preparation contract, and 64-byte V3 format rules.
-- See [AGENTS.md](AGENTS.md) for quarantine, provenance, and frozen allowlist (`[private archive reference].json`) requirements; local SHA-256 audit logs and catalogs are mirrored in `docs/[private archive reference]/`.
-
-<!-- drive-retention-policy -->
-## Drive organization and retention
-
-- Local: source, metadata, manifests, provenance, reproducible tools, and active runtime weights/dependencies only. Historical raw datasets, inactive checkpoints and worker snapshots belong in the secondary Drive.
-- Drive: `[private archive reference]/`, `[private archive reference]/`, `[private archive reference]/`, `[private archive reference]/`. Preserve source-relative paths and immutable snapshots; keep locator details private.
-- Retire a local historical file only after matching its current SHA-256 to verified destination evidence and checking dependencies. Archive presence does not imply training eligibility; use the frozen allowlist and semantic audit.
-- [Archive verification and migration history](docs/[private archive reference]/[private archive reference].md).
-<!-- /drive-retention-policy -->

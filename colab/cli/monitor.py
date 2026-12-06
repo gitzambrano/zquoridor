@@ -11,7 +11,7 @@ from concurrent.futures import ThreadPoolExecutor
 import time
 from pathlib import PurePosixPath
 
-from colab.config import WORKERS
+from colab.config import GUMBEL_TARGET_DIR, WALL_TARGET_DIR, WORKERS
 from colab.cli.backend import client, contents, error_status, proxy_request
 from colab.cli.settings import CONFIG as CLI_CONFIG
 from colab.monitoring import CONFIG as MONITOR_CONFIG, display, evaluate, merge_report, read_report, write_report
@@ -31,9 +31,9 @@ def monitored_paths(worker):
     if w_cfg.get("drive_dir"):
         paths.append(w_cfg["drive_dir"])
     if worker in (1, 2):
-        paths.append(f"/content/drive/MyDrive/zquoridor_data/wall_target_runs/worker_{worker}")
+        paths.append(f"/content/drive/MyDrive/zquoridor_data/{WALL_TARGET_DIR}/worker_{worker}")
     elif worker in (3, 4, 5):
-        paths.append(f"/content/drive/MyDrive/zquoridor_data/gumbel_target_runs/worker_{worker}")
+        paths.append(f"/content/drive/MyDrive/zquoridor_data/{GUMBEL_TARGET_DIR}/worker_{worker}")
     elif worker in (6, 7):
         paths.append("/content/zchezz_shards")
         prof = w_cfg.get("profile", "v331" if worker == 6 else "v507")

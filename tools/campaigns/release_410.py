@@ -51,6 +51,7 @@ def main():
 
     meta=json.loads(load("data/nnue/release.json"))
     assert meta["version"]=="4.03"
+    meta.pop("training", None)
     meta.update(version="4.10",date="2026-10-20",previous_release="4.03",
         previous_git_commit="16cf6a54924522ad08f3cb98b31e14d89c3c1556",
         network="858-search-distilled-policy",nnue_checkpoint_release="4.10",

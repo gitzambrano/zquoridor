@@ -102,7 +102,7 @@ difference above 0.002 stops the run with an assertion error.
 
 ### `training/prepare_temporal_search.py`
 - **Purpose**: Builds value, policy, and auxiliary policy targets from downloaded self-play shards and complete search games.
-- **Inputs**: A JSON or JSONL download ledger with original paths, source kinds, and materialized file paths. Stored shards require aligned V3 binary and metadata files. Complete game archives require root visits, values, histories, and outcomes. Isolated synthetic positions require their aligned target NPZ file.
+- **Inputs**: A JSON or JSONL download ledger with original paths, source kinds, and materialized file paths. Use `--source-aliases` for a private mapping from historical identifiers to source types. Stored shards require aligned V3 binary and metadata files. Complete game archives require root visits, values, histories, and outcomes. Isolated synthetic positions require their aligned target NPZ file.
 - **Outputs**: An identity-checked SQLite cache and a manifest-verified memory-map dataset.
 - **Default settings**: Value horizons of 0, 4, 8, and 16 plies with geometric weights. The terminal outcome contributes 10%. Future values use the current player's perspective. Unavailable horizons are omitted and available weights are normalized. Positions beyond the game endpoint use the known terminal outcome.
 - **Teacher mixture**: Claustrophobia has three times the root contribution of Zquoridor at the same position before search-budget and visit-count adjustments. The auxiliary policy uses equal teacher factors before those quality adjustments. Policies remain tied to the current position.
@@ -295,7 +295,7 @@ difference above 0.002 stops the run with an assertion error.
 ### `colab/playwright/switch_search_games.py`
 - **Purpose**: Completes the current self-play shard on each account, then launches paired search collection through its notebook. One locked controller monitors all selected accounts.
 - **Inputs**: Authenticated account profiles in `colab/config.py`, a pinned Main revision, and the collection settings in `colab/search_games_profile.py`.
-- **Outputs**: Controller status in `artifacts/colab/search_games_handover/status.json` and search game ledgers in each account's Drive directory under `zquoridor_data/external_search_games/worker_X`.
+- **Outputs**: Controller status in `artifacts/colab/search_games_handover/status.json` and search game ledgers in each worker's configured output directory.
 - **Default settings**: Five accounts, one game per account, 50000 pairs per account, 250 games per batch, 70% Center Rush, 20% Normal, 10% weakness, initial temperature 1.0 for 14 plies, and both engines' searches recorded. Each account uses a distinct seed and a frozen artifact cache.
 - **Key CLI flags**: `--worker-ids`, `--revision`, `--check-interval-seconds`, `--headless`, and `--output`.
 - **Notes**: Stop the old Zquoridor watcher before this controller. The controller requires the Colab runtime terminal. It preserves browser profile locks and does not bypass authentication or runtime limits. It attempts browser recovery three times per account and reuses an active handover helper. A persistent failure blocks collection on that account.
@@ -423,7 +423,7 @@ difference above 0.002 stops the run with an assertion error.
 ### `tools/dataset_inventory.py`
 - **Purpose**: Builds the dataset inventory from the provenance records under `data/selfplay/` and `data/teaching/`.
 - **Inputs**: Each dataset directory with `provenance.json`, and each dataset file `<file>` with `<file>.provenance.json`. `data/selfplay/manifest.json` supplies the historical generations.
-- **Outputs**: The generated section of `docs/datasets.md` (ignored by Git) and `data/dataset_index.json` (tracked).
+- **Outputs**: An ignored Markdown report and JSON index under `artifacts/private/inventory/`.
 - **Checks**: The script reports a dataset without a valid record, a source that is absent from disk, and a historical generation that is absent from disk.
 - **Key CLI flags**: `--check` (exit status 1 if a dataset has no valid record), `--no-write`, `--roots`.
 
@@ -467,11 +467,9 @@ difference above 0.002 stops the run with an assertion error.
 ---
 
 ### `tools/campaigns/assemble_unified_clean_dataset.py`
-- **Purpose**: Assembles the master production dataset (`prepared_training`) by combining weakness-boosted positions with clean stored-search self-play.
-- **Inputs**: Weakness master archive (`weighted-teaching/dataset.npz`) and clean replay archive (`prepared_replay/dataset.npz`).
-- **Outputs**: Final consolidated master dataset archive (`data/teaching/prepared_training/dataset.npz`) and dataset manifest.
-- **Default settings**: `weakness_scale=1.0`, `replay_scale=1.0`. Streams uncompressed arrays in chunks of 50,000 samples.
-- **Key CLI flags**: `--weakness-master`, `--clean-replay`, `--out`, `--weakness-scale`, `--replay-scale`.
+- **Purpose**: Combines prepared teaching and replay targets.
+- **Inputs**: Approved teaching and replay datasets.
+- **Outputs**: A canonical `dataset.npz` and provenance record.
 
 ### `tools/campaigns/assemble_5tier_dataset.py`
 - **Purpose**: Assembles multi-tier hierarchical training datasets from background replay, past search cases, generic search, dual crisis, and deep search tiers.

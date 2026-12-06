@@ -12,7 +12,10 @@ from urllib.parse import quote
 from colab.cli import backend
 
 ALLOWED = {"positions.jsonl", "targets.jsonl", "targets.npz", "manifest.json", "games.jsonl.gz"}
-PREFIXES = ("selfplay_", "wall_drops_", "gumbel_sims_", "claustro_search_games_")
+PREFIXES = (
+    "selfplay_", "wall_drops_", "gumbel_sims_", "claustro_search_games_",
+    "wall_target_", "gumbel_target_", "engine_selfplay", "candidate_selfplay", "search_games",
+)
 
 
 def snapshot(worker_ids, destination, download=False, latest_only=False):
