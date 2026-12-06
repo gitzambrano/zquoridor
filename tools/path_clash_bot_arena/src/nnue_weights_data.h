@@ -1,5 +1,5 @@
-// GERADO AUTOMATICAMENTE por tools/gen_weights_header.py -- nao editar a mao.
-// Fonte: [local path] (244464 bytes)
+// The weight header generator writes this file.
+// Embedded NNUE checkpoint size: 244464 bytes.
 #pragma once
 #include <cstddef>
 

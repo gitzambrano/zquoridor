@@ -26,8 +26,8 @@ def main():
         data = f.read()
 
     with open(out_path, "w") as f:
-        f.write("// GERADO AUTOMATICAMENTE por tools/gen_weights_header.py -- nao editar a mao.\n")
-        f.write(f"// Fonte: {in_path} ({len(data)} bytes)\n")
+        f.write("// The weight header generator writes this file.\n")
+        f.write(f"// Embedded NNUE checkpoint size: {len(data)} bytes.\n")
         f.write("#pragma once\n")
         f.write("#include <cstddef>\n\n")
         f.write("static const unsigned char kNnueWeightsData[] = {\n")
