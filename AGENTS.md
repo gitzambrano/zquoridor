@@ -81,7 +81,6 @@ This document governs agent behavior, repository structure, and development safe
 - Preserve original producer metadata and correction history. After a correction, re-audit the data and list the derived targets and checkpoints it invalidates.
 - Reject 27-byte legacy shards. A 32-byte V2 record is not a V3 policy target. Prepare and audit raw Wall Drops, Gumbel and self-play archives as `docs/training-data.md` requires before training on them.
 - Restore archives with the procedure in `docs/training-data.md`: verify the ZIP and its member inventory first.
-- Back up every source and verify destination SHA-256 before deleting it. Never delete a source because an upload reported success.
 - Keep historical raw datasets and inactive checkpoints in the private archive; keep only code, metadata and active runtime files locally.
 
 ## Local environment
