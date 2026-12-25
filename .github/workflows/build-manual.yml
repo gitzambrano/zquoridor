@@ -1,0 +1,24 @@
+name: Build manual
+on: workflow_dispatch
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Compile the Linux engine and verify the rules
+        run: |
+          bash build/build_uci.sh
+          g++ -O2 -std=c++17 -I src tests/test_rules_sanity.cpp -o bin/test_rules_sanity
+          bin/test_rules_sanity
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zquoridor-linux-x64
+          path: bin/zquoridor
+          if-no-files-found: error
+          retention-days: 7
