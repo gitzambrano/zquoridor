@@ -17,7 +17,13 @@ intervals for improvements include zero.
 - Establish the strength of 4.10 against 4.03 at native 3+2 and 5+3 clocks.
 - Measure search and network changes independently against the production
   baseline. Use paired games and report the result for each opening book.
-- Verify native and WebAssembly inference parity before a candidate release.
+
+## Inference parity
+
+The native and WebAssembly SIMD builds of the 4.10 INT8 network return
+bit-identical value and policy outputs on 4,800 evaluations. Run
+`python -m pytest tests/test_wasm_native_parity.py` again before each
+candidate release. This test covers network inference, not search.
 
 ## Promotion gate
 
