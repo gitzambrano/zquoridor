@@ -2,7 +2,7 @@
 
 The engine lab is the set of local tools for self-play, training, arenas, and
 external benchmarks. It must not change engine strength or promote a candidate.
-`main` carries no GitHub Actions workflows. Run every lab task on a local
+The only GitHub Actions workflow on `main` is the manual build. Run every lab task on a local
 machine or on Colab.
 
 ## Stable identities
